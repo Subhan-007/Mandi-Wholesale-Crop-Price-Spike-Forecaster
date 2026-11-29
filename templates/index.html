@@ -3,180 +3,650 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mandi Crop Price &amp; Spike Forecaster</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>Punjab Mandi Crop Price &amp; Spike Forecaster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
+    :root {
+      --bg: #f3f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #f7f9f5;
+      --ink: #142018;
+      --muted: #526358;
+      --border: #dde4d9;
+      --forest: #14532d;
+      --forest-soft: #dcfce7;
+      --crimson: #991b1b;
+      --crimson-soft: #fee2e2;
+      --shadow: 0 12px 32px -12px rgba(20, 32, 24, 0.12), 0 2px 6px rgba(20, 32, 24, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f8;
-      color: #1f2937;
       margin: 0;
-      padding: 24px;
+      padding: 28px 18px 48px;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(20, 83, 45, 0.08), transparent 42%),
+        radial-gradient(circle at 92% 8%, rgba(180, 130, 40, 0.08), transparent 38%),
+        var(--bg);
+      min-height: 100vh;
     }
-    .container {
-      max-width: 820px;
+
+    .shell {
+      max-width: 960px;
       margin: 0 auto;
-      background: #ffffff;
-      padding: 24px;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--forest);
+      background: var(--forest-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
     h1 {
-      margin-top: 0;
-      font-size: 24px;
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
-    form {
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .query-form {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-      margin-bottom: 24px;
-    }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-    select, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      font-size: 15px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-    }
-    button {
-      background: #15803d;
-      color: #ffffff;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    button:hover {
-      background: #166534;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 14px;
-      margin-bottom: 24px;
+      align-items: end;
     }
-    .card {
-      padding: 16px;
-      border-radius: 8px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-    }
-    .card span {
+
+    .field label {
       display: block;
-      font-size: 13px;
-      color: #475569;
-      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 7px;
     }
-    .card strong {
+
+    .select-wrap {
+      position: relative;
+    }
+
+    select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 12px 38px 12px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    select:hover {
+      border-color: #b7c4b2;
+      background-color: #ffffff;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--forest);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.14);
+    }
+
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    .btn-predict {
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(180deg, #166534 0%, var(--forest) 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.22);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-predict:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-predict:active {
+      transform: translateY(1px);
+    }
+
+    .alert-error {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--crimson-soft);
+      border: 1px solid #fecaca;
+      color: var(--crimson);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .results-wrap {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .results-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .selection-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .selection-heading span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .metric-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 114px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
       font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
-    .spike {
-      color: #b91c1c;
+
+    .metric-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
     }
-    .normal {
-      color: #15803d;
+
+    .badge-spike {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-size: 15px;
+      font-weight: 700;
     }
-    .error {
-      padding: 12px;
-      background: #fee2e2;
-      color: #991b1b;
-      border-radius: 6px;
-      margin-bottom: 16px;
+
+    .badge-normal {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      font-size: 15px;
+      font-weight: 700;
     }
+
+    .delta-up {
+      color: var(--crimson);
+    }
+
+    .delta-down {
+      color: var(--forest);
+    }
+
+    .prob-track {
+      margin-top: 10px;
+      height: 6px;
+      width: 100%;
+      background: #e2e8dc;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prob-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a 0%, #d97706 60%, #dc2626 100%);
+      transition: width 0.3s ease;
+    }
+
+    .chart-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .chart-unit {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 290px;
+      min-height: 290px;
+    }
+
+    .chart-canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 290px !important;
+    }
+
+    .empty-state {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px dashed #c8d3c3;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 640px) {
-      form, .cards {
+      .panel {
+        padding: 18px;
+      }
+      .query-form {
+        grid-template-columns: 1fr;
+      }
+      .btn-predict {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .metrics-grid {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <h1>Mandi Crop Price &amp; Spike Forecaster</h1>
-
-    <form method="POST" action="/">
+  <div class="shell">
+    <header class="topbar">
       <div>
-        <label for="crop">Crop</label>
-        <select id="crop" name="crop">
-          {% for c in crops %}
-            <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ c }}</option>
-          {% endfor %}
-        </select>
+        <div class="eyebrow">Punjab Wholesale Mandi Analytics</div>
+        <h1>Crop Price &amp; Spike Forecaster</h1>
+        <p class="subtitle">7-day wholesale rate projection and price-spike risk estimation across Punjab markets.</p>
       </div>
+    </header>
 
-      <div>
-        <label for="city">City / Mandi</label>
-        <select id="city" name="city">
-          {% for ct in cities %}
-            <option value="{{ ct }}" {% if ct == selected_city %}selected{% endif %}>{{ ct }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <button type="submit">Predict</button>
-    </form>
-
-    {% if error %}
-      <div class="error">{{ error }}</div>
-    {% endif %}
-
-    {% if result %}
-      <section class="cards">
-        <div class="card">
-          <span>Predicted Next-Week Price</span>
-          <strong>Rs. {{ result.predicted_price }}</strong>
+    <main class="panel">
+      <form class="query-form" method="POST" action="/">
+        <div class="field">
+          <label for="crop">Commodity / Crop</label>
+          <div class="select-wrap">
+            <select id="crop" name="crop">
+              {% for c in crops %}
+                <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
         </div>
-        <div class="card">
-          <span>Expected Change</span>
-          <strong>{{ result.pct_change }}%</strong>
-        </div>
-        <div class="card">
-          <span>Market Status</span>
-          <strong class="{{ 'spike' if result.spike_label == 1 else 'normal' }}">
-            {{ "Price Spike" if result.spike_label == 1 else "Normal" }}
-          </strong>
-        </div>
-        <div class="card">
-          <span>Spike Probability</span>
-          <strong>{{ result.spike_prob }}%</strong>
-        </div>
-      </section>
 
-      <canvas id="priceChart" height="110"></canvas>
-      <script>
-        const chartLabels = {{ chart_dates | default([]) | tojson }};
-        const chartValues = {{ chart_prices | default([]) | tojson }};
-        const chartTitle = {{ (selected_crop ~ " in " ~ selected_city ~ " (PKR / 100 kg)") | tojson }};
-        const canvasEl = document.getElementById("priceChart");
+        <div class="field">
+          <label for="city">Mandi / City</label>
+          <div class="select-wrap">
+            <select id="city" name="city">
+              {% for ct in cities %}
+                <option value="{{ ct }}" {% if ct == selected_city %}selected{% endif %}>{{ ct }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
 
-        if (canvasEl && chartLabels.length > 0) {
-          new Chart(canvasEl, {
-            type: "line",
-            data: {
-              labels: chartLabels,
-              datasets: [{
-                label: chartTitle,
-                data: chartValues,
-                borderColor: "#15803d",
-                borderWidth: 2,
-                tension: 0.2
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: true
+        <button class="btn-predict" type="submit">Run Forecast</button>
+      </form>
+
+      {% if error %}
+        <div class="alert-error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if result %}
+        <section class="results-wrap" aria-label="Forecast results">
+          <div class="results-meta">
+            <div class="selection-heading">
+              {{ selected_crop }}
+              {% if result.variant is defined and result.variant %}
+                <span>({{ result.variant }})</span>
+              {% endif %}
+              <span>&mdash; {{ selected_city }}</span>
+            </div>
+
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>{{ result.data_source | default("Model Pipeline Active") }}</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Predicted 7-Day Price</div>
+              <div class="metric-value">Rs. {{ result.predicted_price }}</div>
+              <div class="metric-sub">
+                {% if result.current_price is defined and result.current_price %}
+                  Latest rate: Rs. {{ result.current_price }} / 100 kg
+                {% else %}
+                  Forecast per 100 kg
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Expected Shift</div>
+              <div class="metric-value {{ 'delta-up' if (result.pct_change | default(0) | float) > 0 else 'delta-down' }}">
+                {{ "+" if (result.pct_change | default(0) | float) > 0 else "" }}{{ result.pct_change }}%
+              </div>
+              <div class="metric-sub">Projected 7-day movement</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Market Regime</div>
+              <div>
+                {% if result.spike_label == 1 %}
+                  <span class="badge-spike">Price Spike</span>
+                {% else %}
+                  <span class="badge-normal">Normal</span>
+                {% endif %}
+              </div>
+              <div class="metric-sub">Classification forecast</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Spike Probability</div>
+              <div class="metric-value">{{ result.spike_prob }}%</div>
+              <div class="prob-track" aria-hidden="true">
+                <div class="prob-fill" style="width: {{ [([ (result.spike_prob | default(0) | float), 0 ] | max), 100] | min }}%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-header">
+              <h2 class="chart-title">Recent Price Trajectory</h2>
+              <span class="chart-unit">PKR per 100 kg</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas
+                id="priceChart"
+                width="860"
+                height="290"
+                data-labels='{{ chart_dates | default([]) | tojson }}'
+                data-values='{{ chart_prices | default([]) | tojson }}'
+                data-crop="{{ selected_crop }}"
+                data-city="{{ selected_city }}"
+                data-forecast="{{ result.predicted_price | default('') }}"
+              ></canvas>
+            </div>
+          </div>
+        </section>
+
+        <script>
+          (function () {
+            function renderPriceChart() {
+              const canvasEl = document.getElementById("priceChart");
+              if (!canvasEl || typeof Chart === "undefined") {
+                return;
+              }
+
+              let labels = [];
+              let values = [];
+
+              try {
+                labels = JSON.parse(canvasEl.getAttribute("data-labels") || "[]");
+                values = JSON.parse(canvasEl.getAttribute("data-values") || "[]");
+              } catch (err) {
+                console.error("Chart dataset parse failed:", err);
+                return;
+              }
+
+              const crop = canvasEl.getAttribute("data-crop") || "Crop";
+              const city = canvasEl.getAttribute("data-city") || "City";
+              const title = `${crop} in ${city} (PKR / 100 kg)`;
+              const rawForecast = parseFloat(canvasEl.getAttribute("data-forecast") || "");
+              const forecastVal = Number.isFinite(rawForecast) ? rawForecast : null;
+
+              const cleanPairs = labels
+                .map((d, i) => ({ d: String(d), v: Number(values[i]) }))
+                .filter((pt) => pt.d && Number.isFinite(pt.v));
+
+              if (cleanPairs.length === 0) {
+                console.warn("No valid chart points received:", { labels, values });
+                return;
+              }
+
+              const chartLabels = cleanPairs.map((pt) => pt.d);
+              const historySeries = cleanPairs.map((pt) => pt.v);
+              const datasets = [
+                {
+                  label: title,
+                  data: historySeries,
+                  borderColor: "#14532d",
+                  backgroundColor: "rgba(20, 83, 45, 0.10)",
+                  borderWidth: 2.5,
+                  pointRadius: 2.5,
+                  pointHoverRadius: 5,
+                  fill: true,
+                  tension: 0.28
+                }
+              ];
+
+              if (forecastVal !== null) {
+                chartLabels.push("+7d Forecast");
+                const bridgeData = new Array(historySeries.length - 1).fill(null);
+                bridgeData.push(historySeries[historySeries.length - 1]);
+                bridgeData.push(forecastVal);
+
+                datasets.push({
+                  label: "7-Day Forecast",
+                  data: bridgeData,
+                  borderColor: "#d97706",
+                  backgroundColor: "#d97706",
+                  borderWidth: 2.5,
+                  borderDash: [6, 5],
+                  pointRadius: 4,
+                  pointHoverRadius: 6,
+                  fill: false,
+                  tension: 0
+                });
+              }
+
+              const existingChart = Chart.getChart(canvasEl);
+              if (existingChart) {
+                existingChart.destroy();
+              }
+
+              new Chart(canvasEl, {
+                type: "line",
+                data: {
+                  labels: chartLabels,
+                  datasets: datasets
+                },
+                options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  animation: false,
+                  interaction: {
+                    mode: "index",
+                    intersect: false
+                  },
+                  plugins: {
+                    legend: {
+                      position: "top",
+                      labels: {
+                        usePointStyle: true,
+                        boxWidth: 8
+                      }
+                    }
+                  },
+                  scales: {
+                    x: {
+                      grid: {
+                        display: false
+                      },
+                      ticks: {
+                        maxTicksLimit: 8
+                      }
+                    },
+                    y: {
+                      grid: {
+                        color: "rgba(20, 32, 24, 0.06)"
+                      }
+                    }
+                  }
+                }
+              });
             }
-          });
-        }
-      </script>
-    {% endif %}
-  </main>
+
+            if (document.readyState === "loading") {
+              document.addEventListener("DOMContentLoaded", renderPriceChart);
+            } else {
+              renderPriceChart();
+            }
+          })();
+        </script>
+      {% else %}
+        <div class="empty-state">
+          Select a crop and mandi city above and click <strong>Run Forecast</strong> to view next-week price projections, spike risk, and recent price trends.
+        </div>
+      {% endif %}
+    </main>
+  </div>
 </body>
 </html>
