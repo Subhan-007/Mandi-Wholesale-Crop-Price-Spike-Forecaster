@@ -154,7 +154,6 @@ def try_fetch_live_amis(crop: str, city: str) -> pd.DataFrame | None:
     """Attempts a single fast AMIS report fetch if crop/city IDs exist in scripts/config.py."""
     try:
         import requests
-        from bs4 import BeautifulSoup
         import scripts.config as cfg
         import importlib.util
 
@@ -241,7 +240,6 @@ def prepare_feature_row(crop: str, city: str, hist_df: pd.DataFrame):
     got_live_amis = False
     got_live_weather = False
 
-    # 1. Append newer AMIS prices if live scrape succeeded
     if live_amis is not None and not live_amis.empty and "date" in work_df.columns:
         last_hist_date = work_df["date"].max()
         newer = live_amis[live_amis["date"] > last_hist_date].copy()
@@ -256,7 +254,6 @@ def prepare_feature_row(crop: str, city: str, hist_df: pd.DataFrame):
             work_df = pd.concat([work_df, pd.DataFrame(new_rows)], ignore_index=True)
             got_live_amis = True
 
-    # 2. Apply live Open-Meteo weather to recent rows and update latest weather snapshot
     if live_weather is not None and not live_weather.empty:
         w_indexed = live_weather.set_index("date")
         for col in ("temp_max_c", "temp_min_c", "temp_mean_c", "rain_mm"):
@@ -264,7 +261,6 @@ def prepare_feature_row(crop: str, city: str, hist_df: pd.DataFrame):
                 mapped = work_df["date"].map(w_indexed[col])
                 work_df[col] = mapped.combine_first(work_df[col])
 
-        # Also update the latest prediction row with the freshest live weather observation
         latest_w = live_weather.iloc[-1]
         for col in ("temp_max_c", "temp_min_c", "temp_mean_c", "rain_mm"):
             if col in work_df.columns and pd.notna(latest_w[col]):
@@ -279,7 +275,6 @@ def prepare_feature_row(crop: str, city: str, hist_df: pd.DataFrame):
             work_df.iloc[-1, work_df.columns.get_loc("heat_day")] = int(float(latest_w["temp_max_c"]) >= 38.0)
         got_live_weather = True
 
-    # 3. Recompute rolling/lag features via team's add_features()
     if add_features_fn is not None:
         try:
             if "date" in work_df.columns:
@@ -311,7 +306,6 @@ def prepare_feature_row(crop: str, city: str, hist_df: pd.DataFrame):
         except Exception:
             pass
 
-    # 4. Fallback to latest valid row in ml_featured.csv
     valid_pool = exact if not exact.empty else hist_df
     valid_rows = valid_pool.dropna(subset=[c for c in raw_feature_cols if c in valid_pool.columns])
     if valid_rows.empty:
@@ -347,12 +341,20 @@ def home():
                 predicted_price = float(reg_model.predict(X_input)[0])
                 spike_label = int(clf_model.predict(X_input)[0])
                 spike_prob = round(float(clf_model.predict_proba(X_input)[0][1]) * 100, 1)
+                price_diff = round(predicted_price - current_price, 2)
                 pct_change = round(((predicted_price - current_price) / current_price) * 100, 2)
+                as_of_date = (
+                    pd.to_datetime(latest_row["date"].iloc[0]).strftime("%Y-%m-%d")
+                    if "date" in latest_row.columns and pd.notna(latest_row["date"].iloc[0])
+                    else ""
+                )
 
                 result = {
                     "current_price": round(current_price, 2),
                     "predicted_price": round(predicted_price, 2),
+                    "price_diff": price_diff,
                     "pct_change": pct_change,
+                    "as_of_date": as_of_date,
                     "spike_label": spike_label,
                     "spike_prob": spike_prob,
                     "data_source": data_source,
