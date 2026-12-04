@@ -151,40 +151,50 @@ def try_fetch_live_weather(city: str) -> pd.DataFrame | None:
 
 
 def try_fetch_live_amis(crop: str, city: str) -> pd.DataFrame | None:
-    """Attempts a single fast AMIS report fetch if crop/city IDs exist in scripts/config.py."""
+    """Fetches recent wholesale prices from AMIS Punjab using CROP_IDS and CITY_IDS."""
     try:
+        import sys
         import requests
-        import scripts.config as cfg
         import importlib.util
+
+        scripts_dir = str(BASE_DIR / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+
+        import scripts.config as cfg
 
         scrape_path = BASE_DIR / "scripts" / "02_scrape_amis.py"
         if not scrape_path.exists():
             return None
 
-        crop_map = getattr(cfg, "CROPS", getattr(cfg, "CROP_IDS", {}))
-        city_map = getattr(cfg, "CITIES", getattr(cfg, "CITY_IDS", {}))
-        crop_entry = crop_map.get(crop)
-        city_entry = city_map.get(city)
-        crop_id = crop_entry.get("id") if isinstance(crop_entry, dict) else crop_entry
-        city_id = city_entry.get("id") if isinstance(city_entry, dict) else city_entry
-        if not crop_id or not city_id:
+        city_id = getattr(cfg, "CITY_IDS", {}).get(city)
+        variants = getattr(cfg, "CROP_IDS", {}).get(crop, [])
+        if not city_id or not variants:
             return None
 
         spec = importlib.util.spec_from_file_location("amis_scraper", scrape_path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        mod.REQUEST_TIMEOUT_SEC = 3
+        mod.REQUEST_TIMEOUT_SEC = 10
+
+        end_d = date.today()
+        start_d = end_d - timedelta(days=21)
+        all_rows = []
 
         with requests.Session() as sess:
-            end_d = date.today()
-            start_d = end_d - timedelta(days=21)
-            csv_text = mod.fetch_csv(sess, crop_id, city_id, start_d, end_d)
-            _, rows = mod.parse_export_csv(csv_text)
+            for _, c_id in variants:
+                csv_text = mod.fetch_csv(sess, str(c_id), str(city_id), start_d, end_d)
+                _, rows = mod.parse_export_csv(csv_text)
+                for d, p in rows:
+                    if p is not None:
+                        all_rows.append((pd.to_datetime(d), float(p)))
 
-        valid = [(pd.to_datetime(d), float(p)) for d, p in rows if p is not None]
-        if not valid:
+        if not all_rows:
             return None
-        return pd.DataFrame(valid, columns=["date", "price_pkr_per_100kg"]).sort_values("date")
+
+        df_amis = pd.DataFrame(all_rows, columns=["date", "price_pkr_per_100kg"])
+        df_amis = df_amis.groupby("date", as_index=False)["price_pkr_per_100kg"].mean()
+        return df_amis.sort_values("date").reset_index(drop=True)
     except Exception:
         return None
 
@@ -211,15 +221,31 @@ def get_history(crop: str, city: str, limit: int = 30):
     sub = df[(df["crop"] == crop) & (df["city"] == city)].copy()
     if sub.empty:
         sub = df[df["crop"] == crop].copy()
-    sub = sub.dropna(subset=["price_pkr_per_100kg"]).tail(limit).copy()
+    sub = sub.dropna(subset=["price_pkr_per_100kg"]).sort_values("date").copy()
 
-    if "date" in sub.columns:
-        dates = sub["date"].dt.strftime("%Y-%m-%d").tolist()
+    live_amis = try_fetch_live_amis(crop, city)
+    if live_amis is not None and not live_amis.empty and "date" in sub.columns:
+        hist_part = sub[["date", "price_pkr_per_100kg"]].copy()
+        live_part = live_amis[["date", "price_pkr_per_100kg"]].copy()
+        combined = (
+            pd.concat([hist_part, live_part], ignore_index=True)
+            .dropna(subset=["price_pkr_per_100kg"])
+            .sort_values("date")
+            .drop_duplicates(subset=["date"], keep="last")
+            .tail(limit)
+        )
+        dates = pd.to_datetime(combined["date"]).dt.strftime("%Y-%m-%d").tolist()
+        prices = [float(round(val, 2)) for val in combined["price_pkr_per_100kg"].tolist()]
+        return sub.tail(limit), dates, prices
+
+    tail_sub = sub.tail(limit).copy()
+    if "date" in tail_sub.columns:
+        dates = tail_sub["date"].dt.strftime("%Y-%m-%d").tolist()
     else:
-        dates = [str(i) for i in range(len(sub))]
+        dates = [str(i) for i in range(len(tail_sub))]
 
-    prices = [float(round(val, 2)) for val in sub["price_pkr_per_100kg"].tolist()]
-    return sub, dates, prices
+    prices = [float(round(val, 2)) for val in tail_sub["price_pkr_per_100kg"].tolist()]
+    return tail_sub, dates, prices
 
 
 def prepare_feature_row(crop: str, city: str, hist_df: pd.DataFrame):
