@@ -3,290 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Punjab Mandi &bull; Crop Price &amp; Spike Intelligence</title>
+  <title>Punjab Agri-Mandi Price &amp; Spike Forecasting</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --hero-bg: #071710;
-      --hero-surface: #0d261b;
-      --hero-border: rgba(255, 255, 255, 0.11);
-      --canvas: #eef1ec;
+      --bg: #f3f6f3;
       --surface: #ffffff;
-      --surface-tint: #f6f8f5;
-      --ink: #0f1c14;
-      --ink-secondary: #4a5d51;
-      --ink-muted: #708277;
-      --border: #dce3d8;
-      --border-strong: #c6d1c0;
-      --emerald: #0f5132;
-      --emerald-bright: #16a34a;
-      --emerald-soft: #dcfce7;
-      --amber: #d97706;
-      --amber-soft: #fef3c7;
-      --crimson: #b91c1c;
-      --crimson-soft: #fee2e2;
-      --shadow-hero: 0 24px 48px -16px rgba(7, 23, 16, 0.35);
-      --shadow-card: 0 10px 30px -10px rgba(15, 28, 20, 0.08), 0 1px 3px rgba(15, 28, 20, 0.04);
-      --shadow-float: 0 18px 40px -12px rgba(7, 23, 16, 0.16), 0 4px 12px rgba(7, 23, 16, 0.05);
-      --radius-xl: 20px;
-      --radius-lg: 14px;
-      --radius-md: 10px;
+      --surface-subtle: #f7faf7;
+      --surface-muted: #eef3ee;
+      --border: #dfe7df;
+      --border-strong: #cbd7cc;
+      --text: #132019;
+      --text-secondary: #394a40;
+      --text-muted: #5d7065;
+      --primary: #143d2b;
+      --primary-mid: #236146;
+      --primary-bright: #2f7d5b;
+      --primary-light: #e7f4ed;
+      --primary-glow: rgba(35, 97, 70, 0.16);
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --accent-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 1px 2px rgba(19, 32, 25, 0.04), 0 8px 24px -4px rgba(19, 32, 25, 0.06);
+      --shadow-hover: 0 4px 12px rgba(19, 32, 25, 0.06), 0 14px 32px -6px rgba(19, 32, 25, 0.09);
+      --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      padding: 0 0 64px;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--ink);
-      background-color: var(--canvas);
+      font-family: var(--font-sans);
+      background-color: var(--bg);
       background-image:
-        radial-gradient(at 85% 30%, rgba(22, 163, 74, 0.06) 0px, transparent 50%),
-        radial-gradient(at 10% 75%, rgba(217, 119, 6, 0.05) 0px, transparent 50%);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Dark Botanical-Obsidian Hero Banner */
-    .hero-band {
-      position: relative;
-      background:
-        radial-gradient(circle at 82% 18%, rgba(22, 163, 74, 0.24), transparent 44%),
-        radial-gradient(circle at 14% 85%, rgba(217, 119, 6, 0.14), transparent 42%),
-        linear-gradient(160deg, #06130d 0%, var(--hero-bg) 55%, #0c2419 100%);
-      color: #f4f7f5;
-      padding: 36px 20px 88px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .hero-band::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 92%);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 92%);
-      pointer-events: none;
-    }
-
-    .shell {
-      position: relative;
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 0 18px;
-    }
-
-    .hero-inner {
-      max-width: 1020px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 20px;
-    }
-
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--hero-border);
-      backdrop-filter: blur(8px);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #86efac;
-      margin-bottom: 14px;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.22);
-      animation: pulseGlow 2.4s infinite ease-in-out;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2); }
-      50% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0.05); }
-    }
-
-    h1 {
-      margin: 0;
-      font-family: "Fraunces", Georgia, serif;
-      font-size: clamp(1.85rem, 3.6vw, 2.65rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.025em;
-      color: #ffffff;
-    }
-
-    .hero-sub {
-      margin: 10px 0 0;
-      max-width: 580px;
-      font-size: 14.5px;
+        radial-gradient(at 0% 0%, rgba(45, 106, 79, 0.06) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(217, 119, 6, 0.04) 0px, transparent 42%);
+      color: var(--text);
       line-height: 1.55;
-      color: #a7b8ae;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    .hero-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .hero-tag {
-      padding: 6px 11px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--hero-border);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11.5px;
-      color: #cbd5cf;
-    }
-
-    /* Floating Command Control Bar */
-    .control-dock {
-      margin-top: -54px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-float);
-      padding: 20px 22px;
-      margin-bottom: 24px;
-    }
-
-    .query-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 14px;
-      align-items: end;
-    }
-
-    .field label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
-    }
-
-    .select-wrap {
-      position: relative;
-    }
-
-    select {
-      width: 100%;
-      appearance: none;
-      -webkit-appearance: none;
-      padding: 13px 40px 13px 15px;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
-      background-color: var(--surface-tint);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    select:hover {
-      border-color: var(--border-strong);
-      background-color: #ffffff;
-    }
-
-    select:focus {
-      outline: none;
-      border-color: var(--emerald);
-      background-color: #ffffff;
-      box-shadow: 0 0 0 4px rgba(15, 81, 50, 0.12);
-    }
-
-    .select-wrap::after {
-      content: "";
-      position: absolute;
-      right: 15px;
-      top: 50%;
-      width: 8px;
-      height: 8px;
-      border-right: 2px solid var(--ink-secondary);
-      border-bottom: 2px solid var(--ink-secondary);
-      transform: translateY(-65%) rotate(45deg);
-      pointer-events: none;
-    }
-
-    .btn-predict {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      height: 48px;
-      padding: 0 26px;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      color: #ffffff;
-      background: linear-gradient(135deg, #15803d 0%, #0f5132 100%);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 8px 20px -6px rgba(15, 81, 50, 0.55);
-      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
-    }
-
-    .btn-predict:hover {
-      filter: brightness(1.07);
-      transform: translateY(-1px);
-      box-shadow: 0 12px 24px -6px rgba(15, 81, 50, 0.65);
-    }
-
-    .btn-predict:active {
-      transform: translateY(0);
-    }
-
-    .alert-error {
-      margin-bottom: 22px;
-      padding: 15px 18px;
-      border-radius: var(--radius-lg);
-      background: var(--crimson-soft);
-      border: 1px solid #fecaca;
-      color: var(--crimson);
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* Results Stage */
-    .results-stage {
-      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    @keyframes fadeSlideUp {
+    @keyframes fadeUp {
       from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
       }
       to {
         opacity: 1;
@@ -294,740 +72,2289 @@
       }
     }
 
-    .context-bar {
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.35);
+        opacity: 0.65;
+      }
+    }
+
+    /* Grand Hero Header */
+    .topbar {
+      position: relative;
+      background:
+        radial-gradient(ellipse 70% 90% at 88% 15%, rgba(82, 183, 136, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 65% at 12% 95%, rgba(217, 119, 6, 0.12) 0%, transparent 60%),
+        linear-gradient(135deg, #071911 0%, #0e2c1e 45%, #16422f 82%, #1d523b 100%);
+      color: #ffffff;
+      padding: 3rem 1.75rem 4.35rem;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(149, 213, 178, 0.22);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.15));
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.15));
+      pointer-events: none;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent 0%, rgba(82, 183, 136, 0.55) 30%, rgba(245, 158, 11, 0.65) 50%, rgba(82, 183, 136, 0.55) 70%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .topbar-bg-art {
+      position: absolute;
+      right: -2%;
+      bottom: -18%;
+      width: 520px;
+      height: 320px;
+      opacity: 0.11;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .topbar-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.85rem;
+    }
+
+    .topbar-main {
       display: flex;
       flex-wrap: wrap;
+      align-items: flex-start;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding: 0 4px;
+      gap: 1.75rem;
     }
 
-    .market-title {
+    .brand-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      max-width: 720px;
+    }
+
+    .brand-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(149, 213, 178, 0.22), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(149, 213, 178, 0.34);
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ink);
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+      box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
-    .market-divider {
-      color: var(--ink-muted);
-      font-weight: 400;
-    }
-
-    .market-city {
-      color: var(--emerald);
-    }
-
-    .pipeline-badge {
+    .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 13px;
+      gap: 0.5rem;
+      padding: 0.28rem 0.75rem;
       border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(15, 28, 20, 0.04);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-secondary);
+      background: rgba(82, 183, 136, 0.12);
+      border: 1px solid rgba(149, 213, 178, 0.26);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #a7f3d0;
+      margin-bottom: 0.65rem;
     }
 
-    .pipeline-dot {
-      width: 8px;
-      height: 8px;
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--emerald-bright);
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28);
+      animation: pulseDot 2.2s infinite;
     }
 
-    /* Primary Price Comparison Bento Row */
-    .compare-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 16px;
+    .topbar h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 2.8vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.14;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.22);
     }
 
-    .price-card {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-card);
+    .topbar p {
+      font-size: 0.96rem;
+      color: #cfe3d7;
+      margin-top: 0.5rem;
+      line-height: 1.55;
+      max-width: 620px;
+    }
+
+    .headline-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: stretch;
+    }
+
+    .hero-metric-chip {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 0.8rem 1.1rem;
+      min-width: 235px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 142px;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      gap: 0.3rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
-    .price-card:hover {
+    .hero-metric-chip:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-float);
+      border-color: rgba(149, 213, 178, 0.42);
     }
 
-    .price-card-featured {
-      background:
-        radial-gradient(circle at 92% 14%, rgba(74, 222, 128, 0.18), transparent 46%),
-        linear-gradient(145deg, #0b291b 0%, #113b27 100%);
-      border-color: #1c5439;
+    .hero-metric-chip .chip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .hero-metric-chip .chip-tag {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #95d5b2;
+    }
+
+    .hero-metric-chip .chip-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    .hero-metric-chip .chip-val {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    /* Hero Telemetry Strip */
+    .hero-telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      padding: 0.85rem 1.15rem;
+      border-radius: 14px;
+      background: rgba(6, 20, 14, 0.42);
+      border: 1px solid rgba(149, 213, 178, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 900px) {
+      .hero-telemetry-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hero-telemetry-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .telemetry-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.15rem 0.35rem;
+    }
+
+    .telemetry-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(149, 213, 178, 0.12);
+      border: 1px solid rgba(149, 213, 178, 0.2);
+      color: #95d5b2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .telemetry-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9db8a8;
+    }
+
+    .telemetry-value {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #f0fdf4;
+      margin-top: 0.05rem;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1320px;
+      margin: -2.25rem auto 3.5rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      animation: fadeUp 0.35s ease-out both;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .card-subtitle {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfe0ce;
+    }
+
+    .pill-tag-neutral {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    /* Form Controls */
+    .forecast-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 1.1rem;
+      align-items: end;
+    }
+
+    @media (max-width: 768px) {
+      .forecast-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      padding: 0.72rem 2.4rem 0.72rem 0.95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background-color: var(--surface-subtle);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23394a40' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      background-size: 16px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    select:hover {
+      background-color: #ffffff;
+      border-color: var(--primary-mid);
+    }
+
+    select:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--primary-mid);
+      box-shadow: 0 0 0 3.5px var(--primary-glow);
+    }
+
+    .select-compact {
+      width: auto;
+      padding: 0.42rem 2.1rem 0.42rem 0.75rem;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      background-position: right 0.6rem center;
+      background-size: 14px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 0.74rem 1.55rem;
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 45px;
+      box-shadow: 0 4px 12px rgba(20, 61, 43, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #194b35 0%, #2a7253 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(20, 61, 43, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.82;
+      cursor: wait;
+    }
+
+    .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2.2px solid rgba(255, 255, 255, 0.32);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .alert-error {
+      margin-top: 1rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .empty-banner {
+      background: linear-gradient(135deg, #ffffff 0%, #f4f9f5 100%);
+      border: 1px dashed #b4cab9;
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.4rem;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      box-shadow: 0 2px 8px rgba(19, 32, 25, 0.03);
+    }
+
+    .empty-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* KPI Result Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.05rem;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      position: relative;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55rem;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(19, 32, 25, 0.06);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-card-featured {
+      background: linear-gradient(135deg, #123827 0%, #1e563e 100%);
+      border-color: #2b7253;
+      box-shadow: 0 8px 20px -4px rgba(20, 61, 43, 0.28);
+    }
+
+    .kpi-card-featured:hover {
+      border-color: #3a8f6a;
+      box-shadow: 0 12px 26px -4px rgba(20, 61, 43, 0.36);
+    }
+
+    .kpi-card-featured .kpi-label {
+      color: #95d5b2;
+    }
+
+    .kpi-card-featured .kpi-value {
       color: #ffffff;
     }
 
-    .card-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+    .kpi-card-featured .kpi-unit {
+      color: #c7ddd0;
     }
 
-    .card-kicker {
-      font-size: 11.5px;
+    .kpi-card-featured .delta-up {
+      background: rgba(254, 243, 199, 0.96);
+      color: #78350f;
+      border-color: #fcd34d;
+    }
+
+    .kpi-card-featured .delta-down {
+      background: rgba(220, 252, 231, 0.96);
+      color: #14532d;
+      border-color: #86efac;
+    }
+
+    .kpi-card-featured .delta-flat {
+      background: rgba(255, 255, 255, 0.16);
+      color: #f0fdf4;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
     }
 
-    .price-card-featured .card-kicker {
-      color: #86efac;
-    }
-
-    .horizon-chip {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--surface-tint);
-      border: 1px solid var(--border);
-      color: var(--ink-secondary);
-    }
-
-    .price-card-featured .horizon-chip {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.16);
-      color: #dcfce7;
-    }
-
-    .price-figure {
-      font-family: "JetBrains Mono", monospace;
-      font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.52rem;
       font-weight: 700;
+      color: var(--text);
       letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
     }
 
-    .price-currency {
-      font-size: 0.62em;
-      font-weight: 600;
-      opacity: 0.72;
-      margin-right: 4px;
+    .kpi-unit {
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
-    .card-foot {
-      margin-top: 12px;
-      font-size: 12.5px;
-      color: var(--ink-secondary);
+    .kpi-meta {
+      font-size: 0.81rem;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
-      gap: 6px;
-    }
-
-    .price-card-featured .card-foot {
-      color: #b7cfc1;
+      gap: 0.4rem;
+      flex-wrap: wrap;
     }
 
     .delta-pill {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
+      gap: 0.25rem;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
       font-weight: 700;
     }
 
-    .delta-pill-up {
-      background: rgba(248, 113, 113, 0.2);
-      color: #fca5a5;
+    .delta-up {
+      background: var(--accent-light);
+      color: #92400e;
+      border: 1px solid var(--accent-border);
     }
 
-    .delta-pill-down {
-      background: rgba(74, 222, 128, 0.2);
-      color: #86efac;
+    .delta-down {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
     }
 
-    .delta-pill-flat {
-      background: rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
+    .delta-flat {
+      background: #e5e7eb;
+      color: #374151;
     }
 
-    /* Secondary Analytical Metrics Row */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 122px;
-    }
-
-    .stat-value {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 23px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-
-    .text-up {
-      color: var(--crimson);
-    }
-
-    .text-down {
-      color: var(--emerald);
-    }
-
-    .regime-badge {
+    .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
+      gap: 0.45rem;
+      padding: 0.34rem 0.8rem;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
       font-weight: 700;
+      letter-spacing: 0.02em;
+      width: fit-content;
     }
 
-    .regime-spike {
-      background: var(--crimson-soft);
-      color: var(--crimson);
-      border: 1px solid #fecaca;
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
     }
 
-    .regime-normal {
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      border: 1px solid #bbf7d0;
+    .status-spike {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
     }
 
-    .prob-track {
-      margin-top: 12px;
-      height: 7px;
+    .status-spike .status-dot {
+      background: var(--danger);
+      animation: pulseDot 1.5s infinite;
+    }
+
+    .status-normal {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-normal .status-dot {
+      background: var(--success);
+    }
+
+    .prob-bar-wrap {
+      position: relative;
       width: 100%;
-      background: #e4e9e1;
+      height: 8px;
+      background: #dfe7df;
       border-radius: 999px;
       overflow: hidden;
+      margin-top: 0.25rem;
     }
 
-    .prob-fill {
+    .prob-bar-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #16a34a 0%, #eab308 55%, #dc2626 100%);
-      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Trajectory Chart Card */
-    .chart-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .chart-header {
+    .prob-scale {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--surface-tint);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
     }
 
-    .chart-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin: 0;
-      color: var(--ink);
+    /* Two-column Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
     }
 
-    .chart-subtitle {
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      margin: 3px 0 0;
+    @media (max-width: 960px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .unit-tag {
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--surface-tint);
-      border: 1px solid var(--border);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-    }
-
-    .chart-canvas-wrap {
+    .chart-wrap {
       position: relative;
-      display: block;
       width: 100%;
-      height: 310px;
-      min-height: 310px;
+      height: 315px;
     }
 
-    .chart-canvas-wrap canvas {
-      display: block;
-      width: 100% !important;
-      height: 310px !important;
+    .chart-wrap-tall {
+      position: relative;
+      width: 100%;
+      height: 345px;
     }
 
-    /* Empty State */
-    .empty-card {
+    /* Segmented Tabs */
+    .tab-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.22rem;
+      gap: 0.2rem;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.36rem 0.75rem;
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
       background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-xl);
-      padding: 40px 24px;
-      text-align: center;
-      box-shadow: var(--shadow-card);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(19, 32, 25, 0.1);
     }
 
-    .empty-icon {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 14px;
-      border-radius: 12px;
-      background: var(--emerald-soft);
-      color: var(--emerald);
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      padding: 0.68rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    tbody tr {
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fbf8;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.highlight-row {
+      background-color: var(--primary-light);
+      font-weight: 600;
+    }
+
+    tr.highlight-row:hover {
+      background-color: #dcf0e5;
+    }
+
+    .model-rank-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 5px;
+      background: var(--primary);
+      color: #ffffff;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    /* Confusion Matrix */
+    .cm-grid {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 0.55rem;
+      align-items: stretch;
+      margin-top: 0.85rem;
+    }
+
+    .cm-corner {
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
       font-weight: 700;
-      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 0.45rem;
     }
 
-    .empty-title {
-      margin: 0 0 6px;
-      font-size: 16px;
+    .cm-col-head, .cm-row-head {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.65rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
-    .empty-desc {
-      margin: 0 auto;
-      max-width: 460px;
-      font-size: 14px;
+    .cm-cell {
+      border-radius: 10px;
+      padding: 1rem 0.8rem;
+      text-align: center;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.22rem;
+      transition: transform 0.14s ease;
+    }
+
+    .cm-cell:hover {
+      transform: scale(1.015);
+    }
+
+    .cm-tn, .cm-tp {
+      background: linear-gradient(145deg, #e7f4ed 0%, #f2faf6 100%);
+      border-color: #b7dec9;
+    }
+
+    .cm-fp, .cm-fn {
+      background: linear-gradient(145deg, #fef7e6 0%, #fffbeb 100%);
+      border-color: #fde68a;
+    }
+
+    .cm-val {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cm-lbl {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 520px) {
+      .mini-metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .mini-metric-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.68rem 0.75rem;
+      text-align: center;
+    }
+
+    .mini-metric-box .m-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mini-metric-box .m-val {
+      font-family: var(--font-mono);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.18rem;
+    }
+
+    .discussion-box {
+      margin-top: 1.25rem;
+      background: linear-gradient(90deg, var(--surface-subtle) 0%, #ffffff 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary-mid);
+      padding: 0.95rem 1.15rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .boxplot-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(13, 32, 23, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
       line-height: 1.5;
-      color: var(--ink-secondary);
+      z-index: 999;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
-    @media (max-width: 760px) {
-      .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-      .compare-grid {
-        grid-template-columns: 1fr;
-      }
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border);
     }
 
-    @media (max-width: 640px) {
-      .hero-band {
-        padding: 28px 16px 76px;
-      }
-      .control-dock {
-        padding: 16px;
-      }
-      .query-form {
-        grid-template-columns: 1fr;
-      }
-      .btn-predict {
-        width: 100%;
-      }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .stat-sub-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent-light);
+      color: #92400e;
+      border: 1px solid var(--accent-border);
+    }
+
+    .iqr-callout {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.95rem;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .iqr-callout-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .iqr-callout-item strong {
+      font-family: var(--font-mono);
+      color: var(--primary);
+    }
+
+    .scatter-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .corr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfe0ce;
+    }
+
+    .scatter-sample-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 0.5rem;
     }
   </style>
 </head>
 <body>
-  <header class="hero-band">
-    <div class="hero-inner">
-      <div>
-        <div class="hero-kicker">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>Punjab Wholesale Mandi Intelligence</span>
+  <header class="topbar">
+    <svg class="topbar-bg-art" viewBox="0 0 600 320" fill="none" aria-hidden="true">
+      <path d="M-20 260 C 90 190, 170 280, 280 210 C 390 140, 470 220, 620 110" stroke="#95d5b2" stroke-width="2" />
+      <path d="M-20 290 C 110 220, 190 305, 310 235 C 420 170, 500 245, 620 145" stroke="#95d5b2" stroke-width="1.5" stroke-dasharray="6 6" />
+      <circle cx="280" cy="210" r="5" fill="#fcd34d" />
+      <circle cx="470" cy="175" r="4" fill="#95d5b2" />
+    </svg>
+
+    <div class="topbar-inner">
+      <div class="topbar-main">
+        <div class="brand-block">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#95d5b2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>AMIS Punjab &amp; Open-Meteo Telemetry &middot; Real-Time Market Intelligence</span>
+            </div>
+            <h1>Punjab Agri-Mandi Price &amp; Spike Forecasting</h1>
+            <p>7-Day Wholesale Commodity Regression &amp; Supply-Shock Early Warning System across Punjab Agricultural Markets</p>
+          </div>
         </div>
-        <h1>Crop Price &amp; Spike Forecaster</h1>
-        <p class="hero-sub">7-day wholesale rate modeling and price-spike probability across Punjab agricultural markets, powered by live meteorological signals.</p>
+
+        <div class="headline-badges">
+          {% if model_benchmarks.reg_headline %}
+            <div class="hero-metric-chip">
+              <div class="chip-head">
+                <span class="chip-tag">Active Regressor</span>
+                <span class="chip-badge">+7d Price</span>
+              </div>
+              <span class="chip-val">{{ model_benchmarks.reg_headline }}</span>
+            </div>
+          {% endif %}
+          {% if model_benchmarks.clf_headline %}
+            <div class="hero-metric-chip">
+              <div class="chip-head">
+                <span class="chip-tag">Active Classifier</span>
+                <span class="chip-badge">Spike Risk</span>
+              </div>
+              <span class="chip-val">{{ model_benchmarks.clf_headline }}</span>
+            </div>
+          {% endif %}
+        </div>
       </div>
-      <div class="hero-tags" aria-hidden="true">
-        <span class="hero-tag">HORIZON: +7D</span>
-        <span class="hero-tag">UNIT: PKR / 100 KG</span>
+
+      <div class="hero-telemetry-bar">
+        <div class="telemetry-item">
+          <div class="telemetry-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="telemetry-label">Forecast Horizon</div>
+            <div class="telemetry-value">7 Days Ahead (+7d)</div>
+          </div>
+        </div>
+
+        <div class="telemetry-item">
+          <div class="telemetry-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="telemetry-label">Mandi Coverage</div>
+            <div class="telemetry-value">{{ cities|length }} Punjab Districts</div>
+          </div>
+        </div>
+
+        <div class="telemetry-item">
+          <div class="telemetry-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="telemetry-label">Tracked Commodities</div>
+            <div class="telemetry-value">{{ crops|length }} Agricultural Crops</div>
+          </div>
+        </div>
+
+        <div class="telemetry-item">
+          <div class="telemetry-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <div class="telemetry-label">Selected Focus</div>
+            <div class="telemetry-value">{{ selected_crop }} &middot; {{ selected_city }}</div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="shell">
-    <section class="control-dock" aria-label="Forecast parameters">
-      <form class="query-form" method="POST" action="/">
-        <div class="field">
-          <label for="crop">Commodity / Crop</label>
-          <div class="select-wrap">
-            <select id="crop" name="crop">
-              {% for c in crops %}
-                <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ c }}</option>
-              {% endfor %}
-            </select>
-          </div>
+  <main class="container">
+    <!-- Forecast Control Card -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Mandi Forecast Query</h2>
+          <p class="card-subtitle">Select a commodity and Punjab wholesale market to fetch live AMIS &amp; weather signals and run 7-day models</p>
+        </div>
+      </div>
+
+      <form method="POST" action="/" class="forecast-form" id="forecastForm">
+        <div class="form-group">
+          <label for="crop">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12"></path>
+              <path d="M12 12 2 2"></path>
+            </svg>
+            Crop / Commodity
+          </label>
+          <select name="crop" id="crop" required>
+            {% for c in crops %}
+              <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
         </div>
 
-        <div class="field">
-          <label for="city">Mandi / City</label>
-          <div class="select-wrap">
-            <select id="city" name="city">
-              {% for ct in cities %}
-                <option value="{{ ct }}" {% if ct == selected_city %}selected{% endif %}>{{ ct }}</option>
-              {% endfor %}
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="city">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Mandi / District
+          </label>
+          <select name="city" id="city" required>
+            {% for city in cities %}
+              <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
+            {% endfor %}
+          </select>
         </div>
 
-        <button class="btn-predict" type="submit">
-          <span>Run Forecast</span>
-          <span aria-hidden="true">&rarr;</span>
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <span class="spinner" id="btnSpinner"></span>
+          <svg id="btnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span id="btnLabel">Run 7-Day Forecast</span>
         </button>
       </form>
+
+      {% if error %}
+        <div class="alert-error" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{ error }}</span>
+        </div>
+      {% endif %}
     </section>
 
-    {% if error %}
-      <div class="alert-error" role="alert">{{ error }}</div>
-    {% endif %}
-
+    <!-- Prediction KPIs & Trajectory -->
     {% if result %}
-      {% set diff = result.price_diff | default(0) | float %}
-      {% set pct = result.pct_change | default(0) | float %}
-      <section class="results-stage" aria-label="Forecast results">
-        <div class="context-bar">
-          <div class="market-title">
-            <span>{{ selected_crop }}</span>
-            {% if result.variant is defined and result.variant %}
-              <span class="market-divider">({{ result.variant }})</span>
-            {% endif %}
-            <span class="market-divider">/</span>
-            <span class="market-city">{{ selected_city }}</span>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">7-Day Forecast Output &mdash; {{ selected_crop }} ({{ selected_city }})</h2>
+            <p class="card-subtitle">Wholesale price projection and binary price-spike risk assessment</p>
           </div>
-
-          <div class="pipeline-badge">
-            <span class="pipeline-dot" aria-hidden="true"></span>
-            <span>{{ result.data_source | default("Model Pipeline Active") }}</span>
-          </div>
+          <span class="pill-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            {{ result.data_source }}
+          </span>
         </div>
 
-        <div class="compare-grid">
-          <div class="price-card">
-            <div class="card-top-row">
-              <span class="card-kicker">Current Wholesale Rate</span>
-              <span class="horizon-chip">LATEST</span>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Latest Observed Price</span>
             </div>
-            <div class="price-figure">
-              <span class="price-currency">Rs.</span>{{ result.current_price }}
+            <div>
+              <span class="kpi-value">PKR {{ "{:,.2f}".format(result.current_price) }}</span>
+              <span class="kpi-unit">/ 100 kg</span>
             </div>
-            <div class="card-foot">
+            <div class="kpi-meta">
               {% if result.as_of_date %}
-                <span>Recorded {{ result.as_of_date }} &bull; per 100 kg</span>
+                As of <strong>{{ result.as_of_date }}</strong>
               {% else %}
-                <span>Latest mandi rate &bull; per 100 kg</span>
+                Latest market observation
               {% endif %}
             </div>
           </div>
 
-          <div class="price-card price-card-featured">
-            <div class="card-top-row">
-              <span class="card-kicker">Predicted 7-Day Price</span>
-              <span class="horizon-chip">+7 DAYS</span>
+          <div class="kpi-card kpi-card-featured">
+            <div class="kpi-top">
+              <span class="kpi-label">Predicted 7-Day Price</span>
             </div>
-            <div class="price-figure">
-              <span class="price-currency">Rs.</span>{{ result.predicted_price }}
+            <div>
+              <span class="kpi-value">PKR {{ "{:,.2f}".format(result.predicted_price) }}</span>
+              <span class="kpi-unit">/ 100 kg</span>
             </div>
-            <div class="card-foot">
-              <span class="delta-pill {{ 'delta-pill-up' if diff > 0 else ('delta-pill-down' if diff < 0 else 'delta-pill-flat') }}">
-                {{ "+" if diff > 0 else "" }}Rs. {{ result.price_diff }}
-              </span>
-              <span>projected change vs. current</span>
+            <div class="kpi-meta">
+              {% if result.price_diff > 0 %}
+                <span class="delta-pill delta-up">&#9650; +PKR {{ "{:,.2f}".format(result.price_diff) }} (+{{ result.pct_change }}%)</span>
+              {% elif result.price_diff < 0 %}
+                <span class="delta-pill delta-down">&#9660; PKR {{ "{:,.2f}".format(result.price_diff) }} ({{ result.pct_change }}%)</span>
+              {% else %}
+                <span class="delta-pill delta-flat">&#9644; PKR 0.00 (0.00%)</span>
+              {% endif %}
             </div>
           </div>
-        </div>
 
-        <div class="metrics-grid">
-          <div class="stat-card">
-            <div class="card-kicker">Expected Shift</div>
-            <div class="stat-value {{ 'text-up' if pct > 0 else ('text-down' if pct < 0 else '') }}">
-              {{ "+" if pct > 0 else "" }}{{ result.pct_change }}%
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">7-Day Spike Classification</span>
             </div>
-            <div class="card-foot">7-day percentage trajectory</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="card-kicker">Market Regime</div>
             <div>
               {% if result.spike_label == 1 %}
-                <span class="regime-badge regime-spike">Price Spike Alert</span>
+                <span class="status-badge status-spike">
+                  <span class="status-dot"></span>
+                  PRICE SPIKE ALERT (1)
+                </span>
               {% else %}
-                <span class="regime-badge regime-normal">Normal Regime</span>
+                <span class="status-badge status-normal">
+                  <span class="status-dot"></span>
+                  NORMAL REGIME (0)
+                </span>
               {% endif %}
             </div>
-            <div class="card-foot">Binary volatility classifier</div>
+            <div class="kpi-meta">
+              Binary shock classifier decision
+            </div>
           </div>
 
-          <div class="stat-card">
-            <div class="card-kicker">Spike Probability</div>
-            <div class="stat-value">{{ result.spike_prob }}%</div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Spike Probability</span>
+            </div>
             <div>
-              <div class="prob-track" aria-hidden="true">
-                <div class="prob-fill" style="width: {{ [([ (result.spike_prob | default(0) | float), 0 ] | max), 100] | min }}%;"></div>
+              <span class="kpi-value">{{ result.spike_prob }}%</span>
+            </div>
+            <div>
+              <div class="prob-bar-wrap">
+                <div
+                  class="prob-bar-fill"
+                  style="width: {{ [result.spike_prob, 100]|min }}%; background: {{ 'linear-gradient(90deg, #dc2626, #991b1b)' if result.spike_label == 1 else 'linear-gradient(90deg, #2f7d5b, #143d2b)' }};"
+                ></div>
+              </div>
+              <div class="prob-scale">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="chart-card">
-          <div class="chart-header">
-            <div>
-              <h2 class="chart-title">Historical Trajectory &amp; 7-Day Projection</h2>
-              <p class="chart-subtitle">Recent daily wholesale movement bridged to model forecast</p>
+        {% if chart_dates and chart_prices %}
+          <div style="margin-top: 1.65rem;">
+            <div class="card-header" style="margin-bottom: 0.85rem;">
+              <div>
+                <h3 class="card-title" style="font-size: 0.98rem;">Recent 30-Observation Wholesale Trajectory &amp; +7d Projection</h3>
+                <p class="card-subtitle">Historical AMIS series (solid) connected to the 7-day regression forecast endpoint (dashed)</p>
+              </div>
             </div>
-            <span class="unit-tag">PKR / 100 KG</span>
+            <div class="chart-wrap">
+              <canvas id="historyChart"></canvas>
+            </div>
           </div>
-          <div class="chart-canvas-wrap">
-            <canvas
-              id="priceChart"
-              width="920"
-              height="310"
-              data-labels='{{ chart_dates | default([]) | tojson }}'
-              data-values='{{ chart_prices | default([]) | tojson }}'
-              data-crop="{{ selected_crop }}"
-              data-city="{{ selected_city }}"
-              data-forecast="{{ result.predicted_price | default('') }}"
-            ></canvas>
-          </div>
+        {% endif %}
+      </section>
+    {% else %}
+      <section class="empty-banner">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </div>
+        <div>
+          <strong>Ready to forecast:</strong> Choose a crop and Punjab mandi above, then click <strong>Run 7-Day Forecast</strong> to generate live price predictions, spike probabilities, and the 30-day trajectory chart. Exploratory analytics and model benchmarks for <strong>{{ selected_crop }}</strong> are loaded below.
         </div>
       </section>
-
-      <script>
-        (function () {
-          function renderPriceChart() {
-            const canvasEl = document.getElementById("priceChart");
-            if (!canvasEl || typeof Chart === "undefined") {
-              return;
-            }
-
-            let labels = [];
-            let values = [];
-
-            try {
-              labels = JSON.parse(canvasEl.getAttribute("data-labels") || "[]");
-              values = JSON.parse(canvasEl.getAttribute("data-values") || "[]");
-            } catch (err) {
-              console.error("Chart dataset parse failed:", err);
-              return;
-            }
-
-            const crop = canvasEl.getAttribute("data-crop") || "Crop";
-            const city = canvasEl.getAttribute("data-city") || "City";
-            const title = `${crop} — ${city}`;
-            const rawForecast = parseFloat(canvasEl.getAttribute("data-forecast") || "");
-            const forecastVal = Number.isFinite(rawForecast) ? rawForecast : null;
-
-            const cleanPairs = labels
-              .map((d, i) => ({ d: String(d), v: Number(values[i]) }))
-              .filter((pt) => pt.d && Number.isFinite(pt.v));
-
-            if (cleanPairs.length === 0) {
-              console.warn("No valid chart points received:", { labels, values });
-              return;
-            }
-
-            const ctx = canvasEl.getContext("2d");
-            const areaGrad = ctx.createLinearGradient(0, 0, 0, 310);
-            areaGrad.addColorStop(0, "rgba(15, 81, 50, 0.22)");
-            areaGrad.addColorStop(1, "rgba(15, 81, 50, 0.0)");
-
-            const chartLabels = cleanPairs.map((pt) => pt.d);
-            const historySeries = cleanPairs.map((pt) => pt.v);
-            const datasets = [
-              {
-                label: title,
-                data: historySeries,
-                borderColor: "#0f5132",
-                backgroundColor: areaGrad,
-                borderWidth: 2.5,
-                pointRadius: 2.5,
-                pointBackgroundColor: "#0f5132",
-                pointBorderColor: "#ffffff",
-                pointBorderWidth: 1.5,
-                pointHoverRadius: 6,
-                fill: true,
-                tension: 0.32
-              }
-            ];
-
-            if (forecastVal !== null) {
-              chartLabels.push("+7d Forecast");
-              const bridgeData = new Array(historySeries.length - 1).fill(null);
-              bridgeData.push(historySeries[historySeries.length - 1]);
-              bridgeData.push(forecastVal);
-
-              datasets.push({
-                label: "7-Day Forecast",
-                data: bridgeData,
-                borderColor: "#d97706",
-                backgroundColor: "#d97706",
-                borderWidth: 2.75,
-                borderDash: [6, 5],
-                pointRadius: [0, 5.5],
-                pointBackgroundColor: "#d97706",
-                pointBorderColor: "#ffffff",
-                pointBorderWidth: 2,
-                pointHoverRadius: 7,
-                fill: false,
-                tension: 0
-              });
-            }
-
-            const existingChart = Chart.getChart(canvasEl);
-            if (existingChart) {
-              existingChart.destroy();
-            }
-
-            new Chart(canvasEl, {
-              type: "line",
-              data: {
-                labels: chartLabels,
-                datasets: datasets
-              },
-              options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-                interaction: {
-                  mode: "index",
-                  intersect: false
-                },
-                plugins: {
-                  legend: {
-                    position: "top",
-                    align: "end",
-                    labels: {
-                      usePointStyle: true,
-                      boxWidth: 8,
-                      padding: 16,
-                      font: {
-                        family: "'Plus Jakarta Sans', sans-serif",
-                        size: 12,
-                        weight: "600"
-                      },
-                      color: "#334139"
-                    }
-                  },
-                  tooltip: {
-                    backgroundColor: "#071710",
-                    titleColor: "#94a3b8",
-                    bodyColor: "#ffffff",
-                    borderColor: "rgba(255,255,255,0.12)",
-                    borderWidth: 1,
-                    padding: 12,
-                    cornerRadius: 10,
-                    titleFont: {
-                      family: "'JetBrains Mono', monospace",
-                      size: 11
-                    },
-                    bodyFont: {
-                      family: "'JetBrains Mono', monospace",
-                      size: 13,
-                      weight: "600"
-                    },
-                    callbacks: {
-                      label: function (context) {
-                        if (context.parsed.y === null) return null;
-                        return ` ${context.dataset.label}: Rs. ${context.parsed.y.toLocaleString()}`;
-                      }
-                    }
-                  }
-                },
-                scales: {
-                  x: {
-                    grid: {
-                      display: false
-                    },
-                    border: {
-                      color: "#dce3d8"
-                    },
-                    ticks: {
-                      maxTicksLimit: 8,
-                      color: "#526358",
-                      font: {
-                        family: "'JetBrains Mono', monospace",
-                        size: 11
-                      }
-                    }
-                  },
-                  y: {
-                    grid: {
-                      color: "rgba(15, 28, 20, 0.06)"
-                    },
-                    border: {
-                      display: false
-                    },
-                    ticks: {
-                      color: "#526358",
-                      font: {
-                        family: "'JetBrains Mono', monospace",
-                        size: 11
-                      },
-                      callback: function (val) {
-                        return "Rs. " + Number(val).toLocaleString();
-                      }
-                    }
-                  }
-                }
-              }
-            });
-          }
-
-          if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", renderPriceChart);
-          } else {
-            renderPriceChart();
-          }
-        })();
-      </script>
-    {% else %}
-      <section class="empty-card" aria-label="Getting started">
-        <div class="empty-icon" aria-hidden="true">&#9670;</div>
-        <h2 class="empty-title">Select a Commodity &amp; Mandi Market</h2>
-        <p class="empty-desc">Choose a crop and city from the command bar above, then click <strong>Run Forecast</strong> to compare current rates against 7-day price projections and spike risk.</p>
-      </section>
     {% endif %}
+
+    <!-- Exploratory Data Analysis: Summary Stats & Feature Scatterplot -->
+    <section class="grid-2">
+      <!-- Summary Statistics -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Descriptive Price Statistics</h2>
+            <p class="card-subtitle">
+              {% if eda_extras.summary_stats %}
+                Scope: <strong>{{ eda_extras.summary_stats.scope }}</strong> &middot; {{ selected_crop }} (PKR / 100 kg)
+              {% else %}
+                Summary metrics for {{ selected_crop }}
+              {% endif %}
+            </p>
+          </div>
+          {% if eda_extras.summary_stats %}
+            {% set st = eda_extras.summary_stats %}
+            {% set iqr_val = (st.q3 - st.q1)|round(2) %}
+            <span class="stat-sub-badge">IQR: PKR {{ "{:,.2f}".format(iqr_val) }}</span>
+          {% endif %}
+        </div>
+
+        {% if eda_extras.summary_stats %}
+          {% set st = eda_extras.summary_stats %}
+          {% set iqr_val = (st.q3 - st.q1)|round(2) %}
+          {% set range_val = (st.max - st.min)|round(2) %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Statistic</th>
+                  <th class="num">Value (PKR / 100 kg)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Observation Count (<em>n</em>)</td>
+                  <td class="num"><strong>{{ "{:,}".format(st.count) }}</strong></td>
+                </tr>
+                <tr>
+                  <td>Arithmetic Mean</td>
+                  <td class="num">PKR {{ "{:,.2f}".format(st.mean) }}</td>
+                </tr>
+                <tr>
+                  <td>Standard Deviation (&sigma;)</td>
+                  <td class="num">PKR {{ "{:,.2f}".format(st.std) }}</td>
+                </tr>
+                <tr>
+                  <td>Minimum</td>
+                  <td class="num">PKR {{ "{:,.2f}".format(st.min) }}</td>
+                </tr>
+                <tr>
+                  <td>25th Percentile (Q1)</td>
+                  <td class="num">PKR {{ "{:,.2f}".format(st.q1) }}</td>
+                </tr>
+                <tr class="highlight-row">
+                  <td>Median (Q2 / 50th)</td>
+                  <td class="num">PKR {{ "{:,.2f}".format(st.median) }}</td>
+                </tr>
+                <tr>
+                  <td>75th Percentile (Q3)</td>
+                  <td class="num">PKR {{ "{:,.2f}".format(st.q3) }}</td>
+                </tr>
+                <tr>
+                  <td>Maximum</td>
+                  <td class="num">PKR {{ "{:,.2f}".format(st.max) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="iqr-callout">
+            <span class="iqr-callout-item">Interquartile Range (Q3&ndash;Q1): <strong>PKR {{ "{:,.2f}".format(iqr_val) }}</strong></span>
+            <span class="iqr-callout-item">Full Span (Max&ndash;Min): <strong>PKR {{ "{:,.2f}".format(range_val) }}</strong></span>
+            <span class="iqr-callout-item">Mean vs. Median Skew: <strong>{{ "%+.2f"|format(st.mean - st.median) }} PKR</strong></span>
+          </div>
+        {% else %}
+          <p class="card-subtitle">No summary statistics available for this selection.</p>
+        {% endif %}
+      </div>
+
+      <!-- Feature vs Price Scatterplot -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Feature vs. Wholesale Price Relationship</h2>
+            <p class="card-subtitle">Bivariate dispersion, linear fit &amp; mandi comparison on {{ selected_city }}</p>
+          </div>
+          {% if scatter_series %}
+            <select id="scatterFeatureSelect" class="select-compact" aria-label="Select X-axis feature">
+              {% for key, item in scatter_series.items() %}
+                <option value="{{ key }}">{{ item.label }}</option>
+              {% endfor %}
+            </select>
+          {% endif %}
+        </div>
+
+        {% if scatter_series %}
+          <div class="scatter-meta-strip">
+            <span class="corr-pill" id="scatterCorrText">Pearson r = --</span>
+            <span class="scatter-sample-note" id="scatterFitBadge">OLS Fit: {{ selected_city }}</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="scatterChart"></canvas>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="dot-swatch" style="background:#143d2b;"></span> {{ selected_city }}</span>
+            <span class="legend-item"><span class="dot-swatch" style="background:rgba(100,116,139,0.45);"></span> Other Punjab Mandis</span>
+            <span class="legend-item"><span class="dot-swatch" style="background:#d97706;"></span> OLS Trendline</span>
+          </div>
+        {% else %}
+          <p class="card-subtitle">Insufficient feature variation to render scatterplot for {{ selected_crop }}.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Cross-City Boxplot & Distributions -->
+    <section class="grid-2">
+      <!-- Cross-City Boxplot -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Cross-City Price Spread (Tukey Boxplot)</h2>
+            <p class="card-subtitle">Median, Q1&ndash;Q3 interquartile box, 1.5&times;IQR whiskers &amp; high-price outliers across top mandis ({{ selected_crop }})</p>
+          </div>
+        </div>
+
+        {% if boxplot_stats %}
+          <div class="chart-wrap-tall">
+            <canvas id="boxplotCanvas" style="width:100%; height:100%; display:block;"></canvas>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="dot-swatch" style="background:#2f7d5b; border-radius:3px;"></span> IQR (Q1&ndash;Q3)</span>
+            <span class="legend-item"><span class="dot-swatch" style="background:#132019; width:3px; height:12px; border-radius:0;"></span> Median</span>
+            <span class="legend-item"><span class="dot-swatch" style="background:#d97706;"></span> Outlier (&gt;1.5&times;IQR)</span>
+          </div>
+        {% else %}
+          <p class="card-subtitle">No cross-city distribution data available for {{ selected_crop }}.</p>
+        {% endif %}
+      </div>
+
+      <!-- Histograms & Countplots -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="edaDistTitle">Distributions &amp; Categorical Frequency</h2>
+            <p class="card-subtitle" id="edaDistSub">Numerical histograms and categorical observation counts</p>
+          </div>
+          <div class="tab-group" id="edaTabGroup">
+            {% if eda_extras.histograms.get('price') %}
+              <button type="button" class="tab-btn active" data-eda-key="hist_price">Price Hist</button>
+            {% endif %}
+            {% if eda_extras.histograms.get('temp') %}
+              <button type="button" class="tab-btn" data-eda-key="hist_temp">Temp Hist</button>
+            {% endif %}
+            {% if eda_extras.countplots.get('season') %}
+              <button type="button" class="tab-btn" data-eda-key="cnt_season">Seasons</button>
+            {% endif %}
+            {% if eda_extras.countplots.get('regime') %}
+              <button type="button" class="tab-btn" data-eda-key="cnt_regime">Spike Balance</button>
+            {% endif %}
+            {% if eda_extras.countplots.get('city') %}
+              <button type="button" class="tab-btn" data-eda-key="cnt_city">Top Mandis</button>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="chart-wrap-tall">
+          <canvas id="edaDistChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Evaluation & Benchmarks -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Model Evaluation &amp; Benchmark Comparison</h2>
+          <p class="card-subtitle">Out-of-sample classification &amp; regression performance across candidate estimators</p>
+        </div>
+        <span class="pill-tag pill-tag-neutral">
+          {{ model_benchmarks.clf_metrics.eval_source }}
+        </span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Classification Metrics & Confusion Matrix -->
+        <div>
+          <h3 class="card-title" style="font-size: 0.95rem; margin-bottom: 0.7rem;">Spike Classifier Metrics &amp; Confusion Matrix</h3>
+          {% set cm_m = model_benchmarks.clf_metrics %}
+          <div class="mini-metrics">
+            <div class="mini-metric-box">
+              <div class="m-lbl">Accuracy</div>
+              <div class="m-val">{{ "%.1f%%"|format(cm_m.accuracy * 100) if cm_m.accuracy is not none and cm_m.accuracy <= 1 else (cm_m.accuracy if cm_m.accuracy is not none else "N/A") }}</div>
+            </div>
+            <div class="mini-metric-box">
+              <div class="m-lbl">Precision</div>
+              <div class="m-val">{{ "%.1f%%"|format(cm_m.precision * 100) if cm_m.precision is not none and cm_m.precision <= 1 else (cm_m.precision if cm_m.precision is not none else "N/A") }}</div>
+            </div>
+            <div class="mini-metric-box">
+              <div class="m-lbl">Recall</div>
+              <div class="m-val">{{ "%.1f%%"|format(cm_m.recall * 100) if cm_m.recall is not none and cm_m.recall <= 1 else (cm_m.recall if cm_m.recall is not none else "N/A") }}</div>
+            </div>
+            <div class="mini-metric-box">
+              <div class="m-lbl">F1 Score</div>
+              <div class="m-val">{{ "%.3f"|format(cm_m.f1) if cm_m.f1 is not none else "N/A" }}</div>
+            </div>
+          </div>
+
+          {% if cm_m.confusion_matrix %}
+            {% set cm = cm_m.confusion_matrix %}
+            <div class="cm-grid">
+              <div class="cm-corner">Actual \ Pred</div>
+              <div class="cm-col-head">Predicted Normal (0)</div>
+              <div class="cm-col-head">Predicted Spike (1)</div>
+
+              <div class="cm-row-head">Actual Normal (0)</div>
+              <div class="cm-cell cm-tn">
+                <span class="cm-val">{{ "{:,}".format(cm.tn) }}</span>
+                <span class="cm-lbl">True Negative (TN)</span>
+              </div>
+              <div class="cm-cell cm-fp">
+                <span class="cm-val">{{ "{:,}".format(cm.fp) }}</span>
+                <span class="cm-lbl">False Positive (FP)</span>
+              </div>
+
+              <div class="cm-row-head">Actual Spike (1)</div>
+              <div class="cm-cell cm-fn">
+                <span class="cm-val">{{ "{:,}".format(cm.fn) }}</span>
+                <span class="cm-lbl">False Negative (FN)</span>
+              </div>
+              <div class="cm-cell cm-tp">
+                <span class="cm-val">{{ "{:,}".format(cm.tp) }}</span>
+                <span class="cm-lbl">True Positive (TP)</span>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Benchmark Comparison Tables -->
+        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+          {% if model_benchmarks.clf_models %}
+            <div>
+              <h3 class="card-title" style="font-size: 0.95rem; margin-bottom: 0.55rem;">Classification Model Benchmarks</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th class="num">Acc</th>
+                      <th class="num">Prec</th>
+                      <th class="num">Rec</th>
+                      <th class="num">F1</th>
+                      <th class="num">AUC</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for m in model_benchmarks.clf_models %}
+                      <tr class="{% if loop.first %}highlight-row{% endif %}">
+                        <td>
+                          {{ m.model }}
+                          {% if loop.first %}<span class="model-rank-badge">Best</span>{% endif %}
+                        </td>
+                        <td class="num">{{ "%.3f"|format(m.accuracy) if m.accuracy is not none else "-" }}</td>
+                        <td class="num">{{ "%.3f"|format(m.precision) if m.precision is not none else "-" }}</td>
+                        <td class="num">{{ "%.3f"|format(m.recall) if m.recall is not none else "-" }}</td>
+                        <td class="num">{{ "%.3f"|format(m.f1) if m.f1 is not none else "-" }}</td>
+                        <td class="num">{{ "%.3f"|format(m.roc_auc) if m.roc_auc is not none else "-" }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if model_benchmarks.reg_models %}
+            <div>
+              <h3 class="card-title" style="font-size: 0.95rem; margin-bottom: 0.55rem;">7-Day Price Regression Benchmarks</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th class="num">MAE (PKR)</th>
+                      <th class="num">RMSE (PKR)</th>
+                      <th class="num">R&sup2;</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for m in model_benchmarks.reg_models %}
+                      <tr class="{% if loop.first %}highlight-row{% endif %}">
+                        <td>
+                          {{ m.model }}
+                          {% if loop.first %}<span class="model-rank-badge">Best</span>{% endif %}
+                        </td>
+                        <td class="num">{{ "{:,.2f}".format(m.mae) if m.mae is not none else "-" }}</td>
+                        <td class="num">{{ "{:,.2f}".format(m.rmse) if m.rmse is not none else "-" }}</td>
+                        <td class="num">{{ "%.4f"|format(m.r2) if m.r2 is not none else "-" }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if model_benchmarks.discussion %}
+        <div class="discussion-box">
+          {{ model_benchmarks.discussion }}
+        </div>
+      {% endif %}
+    </section>
+
+    <footer class="footer-note">
+      Punjab Agricultural Market Information System (AMIS) &amp; Open-Meteo Weather Telemetry &middot; 7-Day Commodity Forecasting Dashboard
+    </footer>
   </main>
+
+  <div class="boxplot-tooltip" id="boxplotTooltip"></div>
+
+  <script>
+    // Global Chart.js Typography & Tooltip Defaults
+    if (window.Chart) {
+      Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+      Chart.defaults.color = "#5d7065";
+    }
+
+    const darkTooltipConfig = {
+      backgroundColor: "rgba(13, 32, 23, 0.94)",
+      titleColor: "#f0fdf4",
+      bodyColor: "#e2ece6",
+      borderColor: "rgba(255, 255, 255, 0.14)",
+      borderWidth: 1,
+      padding: 11,
+      cornerRadius: 9,
+      displayColors: true,
+      boxPadding: 4,
+    };
+
+    // 1. Form submission spinner
+    const forecastForm = document.getElementById("forecastForm");
+    if (forecastForm) {
+      forecastForm.addEventListener("submit", () => {
+        const spinner = document.getElementById("btnSpinner");
+        const icon = document.getElementById("btnIcon");
+        const label = document.getElementById("btnLabel");
+        const btn = document.getElementById("submitBtn");
+        if (spinner) spinner.style.display = "inline-block";
+        if (icon) icon.style.display = "none";
+        if (label) label.textContent = "Fetching & Predicting...";
+        if (btn) btn.disabled = true;
+      });
+    }
+
+    // Embedded backend payloads
+    const chartDates = {{ chart_dates | tojson }};
+    const chartPrices = {{ chart_prices | tojson }};
+    const forecastResult = {{ result | tojson }};
+    const scatterSeries = {{ scatter_series | tojson }};
+    const boxplotStats = {{ boxplot_stats | tojson }};
+    const edaExtras = {{ eda_extras | tojson }};
+    const selectedCity = {{ selected_city | tojson }};
+
+    // 2. 30-Day History + 7-Day Forecast Line Chart
+    const historyCanvas = document.getElementById("historyChart");
+    if (historyCanvas && Array.isArray(chartDates) && chartDates.length > 0) {
+      const labels = [...chartDates];
+      const histData = [...chartPrices];
+      const forecastData = new Array(chartPrices.length).fill(null);
+
+      if (forecastResult && typeof forecastResult.predicted_price === "number") {
+        forecastData[forecastData.length - 1] = chartPrices[chartPrices.length - 1];
+        labels.push("+7d Forecast");
+        histData.push(null);
+        forecastData.push(forecastResult.predicted_price);
+      }
+
+      const ctx2d = historyCanvas.getContext("2d");
+      const areaGrad = ctx2d.createLinearGradient(0, 0, 0, 315);
+      areaGrad.addColorStop(0, "rgba(35, 97, 70, 0.22)");
+      areaGrad.addColorStop(1, "rgba(35, 97, 70, 0.01)");
+
+      new Chart(historyCanvas, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "Observed Wholesale Price (PKR / 100 kg)",
+              data: histData,
+              borderColor: "#143d2b",
+              backgroundColor: areaGrad,
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointBackgroundColor: "#143d2b",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 1.5,
+              pointHoverRadius: 5.5,
+              fill: true,
+              tension: 0.28,
+            },
+            {
+              label: "7-Day Model Forecast",
+              data: forecastData,
+              borderColor: "#d97706",
+              backgroundColor: "#d97706",
+              borderWidth: 2.6,
+              borderDash: [6, 5],
+              pointRadius: [
+                ...new Array(Math.max(0, forecastData.length - 1)).fill(0),
+                6.5,
+              ],
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 2,
+              pointHoverRadius: 8,
+              fill: false,
+              tension: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "top",
+              labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 8, font: { size: 12, weight: "600" } },
+            },
+            tooltip: {
+              ...darkTooltipConfig,
+              callbacks: {
+                label: (ctx) =>
+                  ctx.parsed.y !== null
+                    ? ` ${ctx.dataset.label}: PKR ${ctx.parsed.y.toLocaleString()}`
+                    : null,
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxTicksLimit: 10, font: { size: 11 } },
+            },
+            y: {
+              grid: { color: "#ebf0eb" },
+              title: { display: true, text: "PKR / 100 kg", font: { size: 11, weight: "600" } },
+              ticks: {
+                callback: (v) => "PKR " + Number(v).toLocaleString(),
+                font: { size: 11 },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // 3. Interactive Multi-Feature Scatterplot
+    const scatterCanvas = document.getElementById("scatterChart");
+    const scatterSelect = document.getElementById("scatterFeatureSelect");
+    const scatterCorrText = document.getElementById("scatterCorrText");
+    const scatterFitBadge = document.getElementById("scatterFitBadge");
+    let scatterChartInstance = null;
+
+    function updateScatterMeta(spec) {
+      if (!spec) return;
+      const r = Number(spec.corr_r || 0);
+      const absR = Math.abs(r);
+      const strength = absR >= 0.7 ? "Strong" : absR >= 0.4 ? "Moderate" : absR >= 0.2 ? "Weak" : "Negligible";
+      if (scatterCorrText) {
+        scatterCorrText.textContent = `Pearson r = ${r >= 0 ? "+" : ""}${r.toFixed(3)} (${strength})`;
+      }
+      if (scatterFitBadge) {
+        const nPts = Array.isArray(spec.points) ? spec.points.length : 0;
+        scatterFitBadge.textContent = `${nPts} pts · OLS on ${selectedCity}`;
+      }
+    }
+
+    function renderScatter(featureKey) {
+      if (!scatterCanvas || !scatterSeries || !scatterSeries[featureKey]) return;
+      const spec = scatterSeries[featureKey];
+
+      updateScatterMeta(spec);
+
+      const selectedPts = [];
+      const otherPts = [];
+      for (const pt of spec.points) {
+        if (pt.is_selected_city) {
+          selectedPts.push(pt);
+        } else {
+          otherPts.push(pt);
+        }
+      }
+
+      const datasets = [
+        {
+          type: "scatter",
+          label: "Other Punjab Mandis",
+          data: otherPts,
+          backgroundColor: "rgba(100, 116, 139, 0.34)",
+          borderColor: "rgba(100, 116, 139, 0.5)",
+          pointRadius: 3.6,
+          pointHoverRadius: 5.5,
+        },
+        {
+          type: "scatter",
+          label: selectedCity,
+          data: selectedPts,
+          backgroundColor: "rgba(20, 61, 43, 0.88)",
+          borderColor: "#ffffff",
+          borderWidth: 1,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+        },
+      ];
+
+      if (Array.isArray(spec.trend) && spec.trend.length === 2) {
+        datasets.push({
+          type: "line",
+          label: `OLS Trendline (r=${spec.corr_r})`,
+          data: spec.trend,
+          borderColor: "#d97706",
+          borderWidth: 2.2,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          fill: false,
+        });
+      }
+
+      if (scatterChartInstance) {
+        scatterChartInstance.destroy();
+      }
+
+      scatterChartInstance = new Chart(scatterCanvas, {
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...darkTooltipConfig,
+              callbacks: {
+                label: (ctx) => {
+                  const raw = ctx.raw || {};
+                  if (raw.city) {
+                    return ` ${raw.city} (${raw.date}): ${raw.x} ${spec.unit} → PKR ${raw.y.toLocaleString()}`;
+                  }
+                  return ` Trend: (${raw.x}, PKR ${Number(raw.y).toLocaleString()})`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              type: "linear",
+              grid: { color: "#ebf0eb" },
+              title: { display: true, text: spec.label, font: { size: 11, weight: "600" } },
+              ticks: { font: { size: 11 } },
+            },
+            y: {
+              grid: { color: "#ebf0eb" },
+              title: { display: true, text: "Price (PKR / 100 kg)", font: { size: 11, weight: "600" } },
+              ticks: {
+                callback: (v) => "PKR " + Number(v).toLocaleString(),
+                font: { size: 11 },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    if (scatterSelect && scatterSelect.value) {
+      renderScatter(scatterSelect.value);
+      scatterSelect.addEventListener("change", (e) => renderScatter(e.target.value));
+    }
+
+    // 4. Custom High-DPI Tukey Horizontal Boxplot
+    const boxCanvas = document.getElementById("boxplotCanvas");
+    const boxTooltip = document.getElementById("boxplotTooltip");
+
+    function fillRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawBoxplot() {
+      if (!boxCanvas || !Array.isArray(boxplotStats) || boxplotStats.length === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = boxCanvas.getBoundingClientRect();
+      const width = Math.max(rect.width, 320);
+      const height = Math.max(rect.height, 300);
+
+      boxCanvas.width = width * dpr;
+      boxCanvas.height = height * dpr;
+
+      const ctx = boxCanvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const padLeft = 118;
+      const padRight = 24;
+      const padTop = 16;
+      const padBottom = 38;
+      const plotW = Math.max(width - padLeft - padRight, 100);
+      const plotH = Math.max(height - padTop - padBottom, 100);
+
+      const axisMin = boxplotStats[0].axis_min;
+      const axisMax = boxplotStats[0].axis_max;
+      const span = Math.max(axisMax - axisMin, 1);
+      const toX = (val) => padLeft + ((val - axisMin) / span) * plotW;
+
+      // Subtle dashed vertical grid lines & X-axis ticks
+      const nTicks = 5;
+      ctx.font = "500 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      for (let i = 0; i <= nTicks; i++) {
+        const val = axisMin + (span * i) / nTicks;
+        const x = toX(val);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = "#e3ebe3";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padTop);
+        ctx.lineTo(x, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#5d7065";
+        ctx.fillText("PKR " + Math.round(val).toLocaleString(), x, padTop + plotH + 20);
+      }
+
+      const rowH = plotH / boxplotStats.length;
+      const boxH = Math.min(22, rowH * 0.55);
+      const hitRegions = [];
+
+      boxplotStats.forEach((b, idx) => {
+        const cy = padTop + rowH * (idx + 0.5);
+        const isSel = b.city.toLowerCase() === String(selectedCity || "").toLowerCase();
+
+        if (isSel) {
+          ctx.fillStyle = "rgba(35, 97, 70, 0.08)";
+          fillRoundRect(ctx, padLeft, padTop + rowH * idx + 3, plotW, rowH - 6, 6);
+          ctx.fill();
+        }
+
+        // City Y-axis label
+        ctx.font = isSel
+          ? "700 12px 'Inter', -apple-system, sans-serif"
+          : "500 12px 'Inter', -apple-system, sans-serif";
+        ctx.fillStyle = isSel ? "#143d2b" : "#394a40";
+        ctx.textAlign = "right";
+        ctx.fillText(b.city, padLeft - 12, cy + 4);
+
+        const xMin = toX(b.min);
+        const xQ1 = toX(b.q1);
+        const xMed = toX(b.median);
+        const xQ3 = toX(b.q3);
+        const xMax = toX(b.max);
+
+        // Whisker horizontal line
+        ctx.strokeStyle = "#5d7065";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(xMin, cy);
+        ctx.lineTo(xMax, cy);
+        ctx.stroke();
+
+        // Whisker caps
+        ctx.beginPath();
+        ctx.moveTo(xMin, cy - boxH * 0.34);
+        ctx.lineTo(xMin, cy + boxH * 0.34);
+        ctx.moveTo(xMax, cy - boxH * 0.34);
+        ctx.lineTo(xMax, cy + boxH * 0.34);
+        ctx.stroke();
+
+        // Rounded IQR Box
+        const boxW = Math.max(xQ3 - xQ1, 4);
+        ctx.fillStyle = isSel ? "#143d2b" : "#2f7d5b";
+        ctx.strokeStyle = "#132019";
+        ctx.lineWidth = 1.2;
+        fillRoundRect(ctx, xQ1, cy - boxH / 2, boxW, boxH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Median line
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(xMed, cy - boxH / 2 + 1.5);
+        ctx.lineTo(xMed, cy + boxH / 2 - 1.5);
+        ctx.stroke();
+
+        // Visible outliers
+        if (Array.isArray(b.outliers)) {
+          for (const ov of b.outliers) {
+            const ox = toX(ov);
+            ctx.fillStyle = "#d97706";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(ox, cy, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // Beyond-axis outlier count badge
+        if (b.beyond_count && b.beyond_count > 0) {
+          ctx.font = "700 10px 'JetBrains Mono', monospace";
+          ctx.fillStyle = "#b45309";
+          ctx.textAlign = "right";
+          ctx.fillText(`+${b.beyond_count} high`, padLeft + plotW - 6, cy - boxH / 2 - 3);
+        }
+
+        hitRegions.push({
+          yTop: padTop + rowH * idx,
+          yBot: padTop + rowH * (idx + 1),
+          stat: b,
+        });
+      });
+
+      boxCanvas.onmousemove = (e) => {
+        if (!boxTooltip) return;
+        const r = boxCanvas.getBoundingClientRect();
+        const my = e.clientY - r.top;
+        const hit = hitRegions.find((h) => my >= h.yTop && my <= h.yBot);
+        if (!hit) {
+          boxTooltip.style.display = "none";
+          return;
+        }
+        const s = hit.stat;
+        boxTooltip.innerHTML = `
+          <strong style="color:#95d5b2; font-size:0.82rem;">${s.city}</strong><br>
+          Upper Whisker: PKR ${s.max.toLocaleString()}<br>
+          Q3 (75%): PKR ${s.q3.toLocaleString()}<br>
+          Median: PKR ${s.median.toLocaleString()}<br>
+          Q1 (25%): PKR ${s.q1.toLocaleString()}<br>
+          Lower Whisker: PKR ${s.min.toLocaleString()}<br>
+          Outliers: ${s.outlier_count}${s.max_outlier ? " (Max: PKR " + s.max_outlier.toLocaleString() + ")" : ""}
+        `;
+        boxTooltip.style.display = "block";
+        boxTooltip.style.left = Math.min(e.clientX + 14, window.innerWidth - 235) + "px";
+        boxTooltip.style.top = Math.max(e.clientY - 22, 10) + "px";
+      };
+
+      boxCanvas.onmouseleave = () => {
+        if (boxTooltip) boxTooltip.style.display = "none";
+      };
+    }
+
+    if (boxCanvas && Array.isArray(boxplotStats) && boxplotStats.length > 0) {
+      drawBoxplot();
+      window.addEventListener("resize", drawBoxplot);
+    }
+
+    // 5. EDA Histograms & Countplots Switcher
+    const edaChartCanvas = document.getElementById("edaDistChart");
+    const edaTitleEl = document.getElementById("edaDistTitle");
+    const edaSubEl = document.getElementById("edaDistSub");
+    const edaTabButtons = document.querySelectorAll("[data-eda-key]");
+    let edaChartInstance = null;
+
+    function getEdaDataset(key) {
+      if (!edaExtras) return null;
+      if (key === "hist_price" && edaExtras.histograms && edaExtras.histograms.price) {
+        const h = edaExtras.histograms.price;
+        return {
+          title: h.title,
+          sub: h.x_label,
+          labels: h.labels,
+          counts: h.counts,
+          means: [],
+          color: "#236146",
+        };
+      }
+      if (key === "hist_temp" && edaExtras.histograms && edaExtras.histograms.temp) {
+        const h = edaExtras.histograms.temp;
+        return {
+          title: h.title,
+          sub: h.x_label,
+          labels: h.labels,
+          counts: h.counts,
+          means: [],
+          color: "#0284c7",
+        };
+      }
+      if (key === "cnt_season" && edaExtras.countplots && edaExtras.countplots.season) {
+        const c = edaExtras.countplots.season;
+        return {
+          title: c.title,
+          sub: "Observation frequency & seasonal mean price",
+          labels: c.labels,
+          counts: c.counts,
+          means: c.means || [],
+          color: "#2f7d5b",
+        };
+      }
+      if (key === "cnt_regime" && edaExtras.countplots && edaExtras.countplots.regime) {
+        const c = edaExtras.countplots.regime;
+        return {
+          title: c.title,
+          sub: "Binary target class distribution (Normal vs. Price Spike)",
+          labels: c.labels,
+          counts: c.counts,
+          means: [],
+          color: ["#236146", "#b91c1c"],
+        };
+      }
+      if (key === "cnt_city" && edaExtras.countplots && edaExtras.countplots.city) {
+        const c = edaExtras.countplots.city;
+        return {
+          title: c.title,
+          sub: "Top wholesale mandis by record count & mean price",
+          labels: c.labels,
+          counts: c.counts,
+          means: c.means || [],
+          color: "#143d2b",
+        };
+      }
+      return null;
+    }
+
+    function renderEdaChart(key) {
+      const ds = getEdaDataset(key);
+      if (!edaChartCanvas || !ds) return;
+
+      if (edaTitleEl) edaTitleEl.textContent = ds.title;
+      if (edaSubEl) edaSubEl.textContent = ds.sub;
+
+      if (edaChartInstance) {
+        edaChartInstance.destroy();
+      }
+
+      edaChartInstance = new Chart(edaChartCanvas, {
+        type: "bar",
+        data: {
+          labels: ds.labels,
+          datasets: [
+            {
+              label: "Observation Count",
+              data: ds.counts,
+              backgroundColor: ds.color,
+              borderRadius: { topLeft: 7, topRight: 7 },
+              borderSkipped: "bottom",
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...darkTooltipConfig,
+              callbacks: {
+                afterLabel: (ctx) => {
+                  if (Array.isArray(ds.means) && ds.means[ctx.dataIndex] !== undefined) {
+                    return ` Mean Price: PKR ${Number(ds.means[ctx.dataIndex]).toLocaleString()}`;
+                  }
+                  return "";
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11 }, maxRotation: 35, minRotation: 0 },
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: "#ebf0eb" },
+              title: { display: true, text: "Frequency (n)", font: { size: 11, weight: "600" } },
+              ticks: { font: { size: 11 } },
+            },
+          },
+        },
+      });
+    }
+
+    if (edaTabButtons.length > 0) {
+      edaTabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          edaTabButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderEdaChart(btn.getAttribute("data-eda-key"));
+        });
+      });
+      renderEdaChart(edaTabButtons[0].getAttribute("data-eda-key"));
+    }
+  </script>
 </body>
 </html>
