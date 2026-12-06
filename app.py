@@ -1079,5 +1079,33 @@ def home():
     )
 
 
+@app.errorhandler(404)
+def _vercel_fallback_home(err):
+    if not request.path.startswith("/static/"):
+        return home()
+    return err
+
+
+_orig_wsgi = app.wsgi_app
+
+
+def _vercel_wsgi(environ, start_response):
+    environ["SCRIPT_NAME"] = ""
+    path = environ.get("PATH_INFO", "")
+    for prefix in ("/api/index.py", "/api/index", "/app.py", "/app", "/index"):
+        if path == prefix:
+            environ["PATH_INFO"] = "/"
+            break
+        if path.startswith(prefix + "/"):
+            environ["PATH_INFO"] = path[len(prefix):]
+            break
+    if not environ.get("PATH_INFO"):
+        environ["PATH_INFO"] = "/"
+    return _orig_wsgi(environ, start_response)
+
+
+app.wsgi_app = _vercel_wsgi
+
+
 if __name__ == "__main__":
     app.run(debug=True)
