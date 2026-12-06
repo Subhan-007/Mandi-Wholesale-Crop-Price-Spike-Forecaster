@@ -5,11 +5,5 @@
       "maxDuration": 30,
       "excludeFiles": "{data/raw/**,data/probe/**,notebooks/**,eda_outputs/**,docs/**,**/__pycache__/**}"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/app.py"
-    }
-  ]
+  }
 }
