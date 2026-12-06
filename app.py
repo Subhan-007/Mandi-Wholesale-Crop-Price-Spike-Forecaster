@@ -3,6 +3,7 @@ from datetime import date, timedelta
 import importlib.util
 from pathlib import Path
 import sys
+import time
 import joblib
 import numpy as np
 import pandas as pd
@@ -21,7 +22,6 @@ from sklearn.metrics import (
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "processed" / "ml_featured.csv"
 OBS_PATH = BASE_DIR / "data" / "processed" / "mandi_observed_v3.csv"
-WEATHER_RAW_PATH = BASE_DIR / "data" / "raw" / "weather_raw.csv"
 REG_SUMMARY_PATH = BASE_DIR / "data" / "processed" / "regression_summary.csv"
 CLF_SUMMARY_PATH = BASE_DIR / "data" / "processed" / "classification_summary.csv"
 REG_METRICS_PATH = BASE_DIR / "data" / "processed" / "regression_metrics.csv"
@@ -80,7 +80,7 @@ PUNJAB_CITY_COORDS = {
 
 
 def load_project_config():
-    """Safely reads constant dictionaries/URLs from scripts/config.py if available."""
+    """Safely reads constant literals/dicts from scripts/config.py without side effects."""
     cfg_file = BASE_DIR / "scripts" / "config.py"
     if not cfg_file.exists():
         return {}
@@ -89,12 +89,17 @@ def load_project_config():
         tree = ast.parse(src)
         ns = {}
         for node in tree.body:
-            if isinstance(node, ast.Assign):
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                key = node.targets[0].id
                 try:
-                    code_chunk = ast.unparse(node)
-                    exec(code_chunk, {}, ns)
+                    ns[key] = ast.literal_eval(node.value)
                 except Exception:
-                    continue
+                    try:
+                        seg = ast.get_source_segment(src, node)
+                        if seg:
+                            exec(seg, {}, ns)
+                    except Exception:
+                        continue
         return ns
     except Exception:
         return {}
@@ -104,23 +109,58 @@ PROJECT_CFG = load_project_config()
 
 
 def load_add_features():
-    """Safely extracts add_features from scripts/09_feature_engineering.py without side effects."""
+    """Safely extracts add_features from scripts/09_feature_engineering.py without top-level script execution."""
     script_path = BASE_DIR / "scripts" / "09_feature_engineering.py"
     if not script_path.exists():
         return None
     try:
         src = script_path.read_text(encoding="utf-8")
         tree = ast.parse(src)
-        lines = src.splitlines()
         for node in tree.body:
             if isinstance(node, ast.FunctionDef) and node.name == "add_features":
-                fn_code = "\n".join(lines[node.lineno - 1 : node.end_lineno])
+                fn_code = ast.get_source_segment(src, node)
+                if not fn_code:
+                    lines = src.splitlines()
+                    fn_code = "\n".join(lines[node.lineno - 1 : node.end_lineno])
                 ns = {"pd": pd, "np": np, "SEASON_MAP": SEASON_MAP, **PROJECT_CFG}
                 exec(fn_code, ns)
                 return ns.get("add_features")
     except Exception:
         return None
     return None
+
+
+def _compute_fallback_features(work_df: pd.DataFrame, city_median: float | None = None) -> pd.DataFrame:
+    """Self-contained feature builder so live AMIS/weather updates are preserved even if external scripts fail."""
+    out = work_df.copy()
+    if "date" in out.columns:
+        dt = pd.to_datetime(out["date"])
+        out["month"] = dt.dt.month
+        out["day_of_week"] = dt.dt.dayofweek
+        out["day_of_year"] = dt.dt.dayofyear
+        if "season" not in out.columns:
+            out["season"] = dt.dt.month.map(SEASON_MAP)
+
+    if "price_pkr_per_100kg" in out.columns:
+        p = out["price_pkr_per_100kg"].astype(float)
+        for lag in (1, 3, 7, 14):
+            col = f"price_lag_{lag}d"
+            if col in out.columns:
+                out[col] = p.shift(lag)
+        if "price_roll_mean_7d" in out.columns:
+            out["price_roll_mean_7d"] = p.rolling(7, min_periods=1).mean()
+        if "price_roll_std_7d" in out.columns:
+            out["price_roll_std_7d"] = p.rolling(7, min_periods=1).std().fillna(0.0)
+        if "price_roll_mean_14d" in out.columns:
+            out["price_roll_mean_14d"] = p.rolling(14, min_periods=1).mean()
+        if "price_pct_change_1d" in out.columns:
+            out["price_pct_change_1d"] = p.pct_change(1).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+        if "price_pct_change_7d" in out.columns:
+            out["price_pct_change_7d"] = p.pct_change(7).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+        if city_median and pd.notna(city_median):
+            out["price_vs_city_median"] = p / float(city_median)
+
+    return out
 
 
 def _extract_numeric_metric(row_dict, candidates):
@@ -444,7 +484,7 @@ def get_city_coords(city: str):
 
 
 def try_fetch_live_weather(city: str) -> pd.DataFrame | None:
-    """Fetches the last 14 days of live weather from Open-Meteo without blocking retries."""
+    """Fetches the last 14 days of live weather from Open-Meteo with a tight serverless timeout."""
     lat, lon = get_city_coords(city)
     if lat is None or lon is None:
         return None
@@ -480,7 +520,7 @@ def try_fetch_live_weather(city: str) -> pd.DataFrame | None:
 
 
 def try_fetch_live_amis(crop: str, city: str) -> pd.DataFrame | None:
-    """Fetches recent wholesale prices from AMIS Punjab using CROP_IDS and CITY_IDS."""
+    """Fetches recent wholesale prices from AMIS Punjab within a strict 8s wall-clock budget."""
     try:
         import requests
 
@@ -505,14 +545,17 @@ def try_fetch_live_amis(crop: str, city: str) -> pd.DataFrame | None:
         spec = importlib.util.spec_from_file_location("amis_scraper", scrape_path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        mod.REQUEST_TIMEOUT_SEC = 10
+        mod.REQUEST_TIMEOUT_SEC = 4
 
         end_d = date.today()
         start_d = end_d - timedelta(days=21)
         all_rows = []
+        deadline = time.monotonic() + 8.0
 
         with requests.Session() as sess:
             for _, c_id in variants:
+                if time.monotonic() >= deadline:
+                    break
                 csv_text = mod.fetch_csv(sess, str(c_id), str(city_id), start_d, end_d)
                 _, rows = mod.parse_export_csv(csv_text)
                 for d, p in rows:
@@ -554,16 +597,6 @@ if OBS_PATH.exists():
             obs_df = obs_df.sort_values("date")
     except Exception:
         obs_df = None
-
-weather_raw_df = None
-if WEATHER_RAW_PATH.exists():
-    try:
-        weather_raw_df = pd.read_csv(WEATHER_RAW_PATH)
-        if "date" in weather_raw_df.columns:
-            weather_raw_df["date"] = pd.to_datetime(weather_raw_df["date"])
-            weather_raw_df = weather_raw_df.sort_values("date")
-    except Exception:
-        weather_raw_df = None
 
 crops = sorted(df["crop"].dropna().unique().tolist()) if "crop" in df.columns else []
 cities = sorted(df["city"].dropna().unique().tolist()) if "city" in df.columns else []
@@ -613,9 +646,8 @@ def prepare_feature_row(
     live_weather: pd.DataFrame | None = None,
 ):
     """
-    Combines live AMIS prices (if reachable) and live Open-Meteo weather with recent
-    historical context, runs add_features(), and falls back cleanly to ml_featured.csv
-    if live data is unavailable or incomplete.
+    Merges live AMIS prices and live Open-Meteo weather with recent historical context,
+    computes features, and preserves live updates even when partial imputation is required.
     """
     exact = df[(df["crop"] == crop) & (df["city"] == city)].sort_values("date").tail(45).copy()
     work_df = exact if not exact.empty else hist_df.sort_values("date").tail(45).copy()
@@ -627,8 +659,17 @@ def prepare_feature_row(
     got_live_weather = False
 
     if live_amis is not None and not live_amis.empty and "date" in work_df.columns:
-        last_hist_date = work_df["date"].max()
-        newer = live_amis[live_amis["date"] > last_hist_date].copy()
+        work_dates = pd.to_datetime(work_df["date"])
+        last_hist_date = work_dates.max()
+        live_sorted = live_amis.sort_values("date").copy()
+
+        live_price_map = live_sorted.set_index("date")["price_pkr_per_100kg"]
+        overlap_mask = work_dates.isin(live_price_map.index)
+        if overlap_mask.any():
+            work_df.loc[overlap_mask, "price_pkr_per_100kg"] = work_dates[overlap_mask].map(live_price_map).values
+            got_live_amis = True
+
+        newer = live_sorted[live_sorted["date"] > last_hist_date].copy()
         if not newer.empty:
             template_row = work_df.iloc[-1].to_dict()
             new_rows = []
@@ -662,41 +703,51 @@ def prepare_feature_row(
             work_df.loc[last_idx, "heat_day"] = int(float(latest_w["temp_max_c"]) >= 38.0)
         got_live_weather = True
 
+    city_med = df[df["city"] == city]["price_pkr_per_100kg"].median() if "city" in df.columns else None
+    featured_df = None
+
     if add_features_fn is not None:
         try:
-            if "date" in work_df.columns:
-                work_df["month"] = pd.to_datetime(work_df["date"]).dt.month
-                work_df["day_of_week"] = pd.to_datetime(work_df["date"]).dt.dayofweek
-                work_df["day_of_year"] = pd.to_datetime(work_df["date"]).dt.dayofyear
-            if "price_vs_city_median" not in work_df.columns:
-                city_med = df[df["city"] == city]["price_pkr_per_100kg"].median()
-                work_df["price_vs_city_median"] = (
-                    work_df["price_pkr_per_100kg"] / city_med if pd.notna(city_med) and city_med else 1.0
+            prep_df = work_df.copy()
+            if "date" in prep_df.columns:
+                prep_df["month"] = pd.to_datetime(prep_df["date"]).dt.month
+                prep_df["day_of_week"] = pd.to_datetime(prep_df["date"]).dt.dayofweek
+                prep_df["day_of_year"] = pd.to_datetime(prep_df["date"]).dt.dayofyear
+            if "price_vs_city_median" not in prep_df.columns:
+                prep_df["price_vs_city_median"] = (
+                    prep_df["price_pkr_per_100kg"] / city_med if pd.notna(city_med) and city_med else 1.0
                 )
-
-            featured_df = add_features_fn(work_df.copy())
-            featured_df = featured_df.ffill()
-
-            missing_cols = [c for c in raw_feature_cols if c not in featured_df.columns]
-            if not missing_cols:
-                candidate = featured_df[raw_feature_cols].tail(1)
-                if not candidate.isna().any().any():
-                    if got_live_amis and got_live_weather:
-                        status = "Live AMIS + Live Weather (Features Calculated)"
-                    elif got_live_weather:
-                        status = "Live Weather + AMIS Series (Features Calculated)"
-                    elif got_live_amis:
-                        status = "Live AMIS + Cached Weather (Features Calculated)"
-                    else:
-                        status = "Calculated Features (Cached Series — Live Endpoints Unreachable)"
-                    return featured_df.tail(1), candidate, status
+            featured_df = add_features_fn(prep_df)
         except Exception:
-            pass
+            featured_df = None
 
-    valid_pool = exact if not exact.empty else hist_df
-    valid_rows = valid_pool.dropna(subset=[c for c in raw_feature_cols if c in valid_pool.columns])
-    if valid_rows.empty:
-        valid_rows = df.dropna(subset=[c for c in raw_feature_cols if c in df.columns])
+    if featured_df is None or any(c not in featured_df.columns for c in raw_feature_cols):
+        featured_df = _compute_fallback_features(work_df, city_median=city_med)
+
+    if all(c in featured_df.columns for c in raw_feature_cols):
+        featured_df[raw_feature_cols] = featured_df[raw_feature_cols].ffill().bfill()
+        for col in raw_feature_cols:
+            if featured_df[col].isna().any() and col in df.columns:
+                if pd.api.types.is_numeric_dtype(df[col]):
+                    fill_val = df[col].median()
+                else:
+                    modes = df[col].dropna().mode()
+                    fill_val = modes.iloc[0] if not modes.empty else ""
+                featured_df[col] = featured_df[col].fillna(fill_val)
+
+        candidate = featured_df[raw_feature_cols].tail(1)
+        if not candidate.isna().any().any():
+            if got_live_amis and got_live_weather:
+                status = "Live AMIS + Live Weather (Features Calculated)"
+            elif got_live_weather:
+                status = "Live Weather + AMIS Series (Features Calculated)"
+            elif got_live_amis:
+                status = "Live AMIS + Cached Weather (Features Calculated)"
+            else:
+                status = "Calculated Features (Cached Series — Live Endpoints Unreachable)"
+            return featured_df.tail(1), candidate, status
+
+    valid_rows = df.dropna(subset=[c for c in raw_feature_cols if c in df.columns])
     if valid_rows.empty:
         raise ValueError("No complete feature row found in ml_featured.csv.")
 
